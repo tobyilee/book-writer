@@ -164,3 +164,20 @@ div.conversion > p:first-child { font-weight: bold; margin-top: 0; }
 /* 체크리스트 — pandoc task list ([ ]) 항목 */
 ul.task-list { list-style: none; padding-left: 1em; }
 ul.task-list li { margin-bottom: 0.3em; }
+
+/* ── 쪽 번호 (add_page_list.py 가 넣은 쪽 표시) ───────────────────── */
+/* 흘러가는 EPUB 은 리더(Thorium 등)가 page-list 를 목차 탭에만 보이고 본문에는
+   쪽 번호를 그리지 않는다. 빈 쪽 표시의 title(쪽 번호)을 오른쪽 여백에 작게 띄운다.
+   float 라서 문단 첫 줄이나 다음 코드 블록·표 옆에 붙고, 글 흐름을 끊지 않는다. */
+span[role="doc-pagebreak"]::after {
+  content: attr(title);
+  float: right;
+  margin-left: 0.8em;
+  font-family: sans-serif;
+  font-size: 0.7rem;
+  font-weight: normal;
+  font-style: normal;
+  line-height: 2.2;
+  text-indent: 0;
+  color: #999;
+}

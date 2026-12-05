@@ -73,7 +73,7 @@ EPUB의 `urn:uuid:*` 식별자는 **신간에 1회 발급**되고 이후 재빌�
 
 ## 쪽 번호 (page-list)
 
-흘러가는 EPUB에는 고정된 쪽이 없어 리더가 진행률(%)만 보여 준다. 빌드 마지막에 `scripts/add_page_list.py`가 장(콘텐츠 문서)마다 새 쪽을 열고, 이후 공백을 뺀 글자 수 `chars_per_page`(매니페스트 선택 필드, 기본 700 — 신국판 한 쪽 남짓)마다 다음 블록 앞에 빈 `<span epub:type="pagebreak" role="doc-pagebreak" id="page-N">`을 넣고, `nav.xhtml`에 숨긴 `page-list`를 만든다. Thorium은 이 목록으로 현재 쪽 번호와 '쪽으로 이동'을 보여 준다. 인쇄본에서 온 쪽이 아니므로 리더 화면의 한 쪽과 정확히 맞지는 않는다. 실패해도 빌드는 그대로 진행되고 빌드 로그 `pages:` 줄에 남는다.
+흘러가는 EPUB에는 고정된 쪽이 없어 리더가 진행률(%)만 보여 준다. 빌드 마지막에 `scripts/add_page_list.py`가 장(콘텐츠 문서)마다 새 쪽을 열고, 이후 공백을 뺀 글자 수 `chars_per_page`(매니페스트 선택 필드, 기본 700 — 신국판 한 쪽 남짓)마다 다음 블록 앞에 빈 `<span epub:type="pagebreak" role="doc-pagebreak" id="page-N">`을 넣고, `nav.xhtml`에 숨긴 `page-list`를 만든다. Thorium은 이 목록으로 '페이지로 이동' 탭을 채우지만, 흘러가는 책의 본문에는 쪽 번호를 그리지 않는다. 그래서 `epub.css`가 쪽 표시의 `title`(쪽 번호)을 오른쪽 여백에 작게 띄운다. 인쇄본에서 온 쪽이 아니므로 리더 화면의 한 쪽과 정확히 맞지는 않는다. 실패해도 빌드는 그대로 진행되고 빌드 로그 `pages:` 줄에 남는다.
 
 ## 파일명 규칙
 
