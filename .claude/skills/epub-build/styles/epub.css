@@ -14,21 +14,35 @@ body {
   line-height: 1.6;
   font-family: 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
 }
+/* 참고문헌의 맨 URL처럼 공백 없는 긴 문자열이 화면 밖으로 나가지 않게 — 들어갈 자리가 없을 때만 끊는다 */
+body { overflow-wrap: break-word; }
 
 h1, h2, h3 { line-height: 1.3; margin-top: 1.4em; }
 
 table { border-collapse: collapse; margin: 1em 0; width: 100%; }
 th, td { border: 1px solid #bbb; padding: 0.35em 0.6em; text-align: left; vertical-align: top; }
 th { background: #eee; }
+/* 셀 안의 긴 식별자·경로·영문이 표를 화면 밖으로 밀어내지 않게 — `anywhere`라야
+   표 너비를 정할 때(min-content)도 끊을 자리로 친다. `break-word`로는 표가 줄지 않는다. */
+th, td { overflow-wrap: anywhere; }
 
 blockquote { border-left: 3px solid #ccc; margin: 1em 0; padding: 0.2em 1em; color: #444; }
 
 pre { background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 6px; padding: 0.7em 0.9em; overflow-x: auto; }
 code { background: rgba(0,0,0,0.05); padding: 0.1em 0.3em; border-radius: 3px; }
+/* 문단 속 인라인 코드의 긴 경로·식별자도 줄 끝에서 끊는다 — 가로 넘침 방지 */
+code { overflow-wrap: anywhere; }
 pre code { background: none; padding: 0; }
 
 /* 긴 코드 줄도 리더에서 줄바꿈 — 가로 잘림 방지 */
 pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* pandoc 하이라이트가 장 머리 <style>에 넣는 `pre > code.sourceCode { white-space: pre }`
+   등은 위 규칙보다 구체성이 높아 줄바꿈을 막는다 — 더 구체적인 선택자로 덮는다.
+   span에 display:block을 주면 pandoc이 span 사이에 둔 줄바꿈 문자 때문에 빈 줄이 끼므로 주지 않는다.
+   text-indent/padding-left는 접힌 둘째 줄을 들여 써서 원래 줄과 구분한다. */
+div.sourceCode pre > code.sourceCode { white-space: pre-wrap; overflow-wrap: anywhere; }
+div.sourceCode pre > code.sourceCode > span { max-width: 100%; text-indent: -2em; padding-left: 2em; box-sizing: border-box; }
+body div.sourceCode { overflow: visible; }
 code, pre { font-family: 'SFMono-Regular',Consolas,'D2Coding','Noto Sans Mono CJK KR',monospace; }
 
 figure { text-align: center; margin: 1.2em 0; }
