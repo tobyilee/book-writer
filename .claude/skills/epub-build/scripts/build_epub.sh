@@ -391,7 +391,24 @@ PYALT
   fi
 fi
 
-# Re-stat size (cover-alt re-zip may have changed it).
+# Page numbers (v2.2.0, OPTIONAL, fully graceful). A reflowable EPUB has no
+# pages, so readers can only show a percentage. add_page_list.py starts a page
+# at every content document and then every ~chars_per_page visible characters
+# (manifest field, default 700 ≈ one 신국판 page), marks it with an empty
+# epub:type="pagebreak" span, and adds a hidden nav page-list — Thorium shows
+# the page number and offers "go to page". Failure leaves the EPUB as built.
+PAGES_NOTE="not applied"
+if [[ -f "$OUTPUT" ]]; then
+  CHARS_PER_PAGE=$(read_field chars_per_page)
+  if PAGES_OUT="$(python3 "${SCRIPT_DIR}/add_page_list.py" "$OUTPUT" "${CHARS_PER_PAGE}" 2>"${WS}/.pages_err")"; then
+    PAGES_NOTE="${PAGES_OUT#pages: }"
+  else
+    PAGES_NOTE="skipped — post-process failed (see ${WS}/.pages_err), build unaffected"
+    echo "warning: page-list injection failed — build unaffected" >&2
+  fi
+fi
+
+# Re-stat size (cover-alt and page-list re-zips may have changed it).
 if [[ -f "$OUTPUT" ]]; then
   SIZE=$(stat -f%z "$OUTPUT" 2>/dev/null || stat -c%s "$OUTPUT" 2>/dev/null || echo 0)
 fi
@@ -430,6 +447,7 @@ fi
   echo "- **mermaid:** ${MERMAID_NOTE}"
   echo "- **images:** ${IMAGES_NOTE}"
   echo "- **cover alt:** ${COVER_ALT_NOTE}"
+  echo "- **pages:** ${PAGES_NOTE}"
   echo ""
   echo "## Metadata"
   echo "- title: ${TITLE}"

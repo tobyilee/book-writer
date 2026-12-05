@@ -71,6 +71,10 @@ EPUB의 `urn:uuid:*` 식별자는 **신간에 1회 발급**되고 이후 재빌�
 
 본문(및 mermaid 치환 결과)이 참조하는 **로컬 이미지**(`![...](images/foo.png)` 등 — http/data URI 제외)가 `--resource-path`(슬러그 디렉터리) 기준으로 실재하는지 pandoc 전에 일괄 검증한다. 누락이 있으면 stderr WARNING + 빌드 로그 `images:` 줄에 누락 목록을 기록한다 — pandoc은 누락 이미지를 조용히 빼고 빌드하므로, 이 줄 확인 없이는 구멍 난 EPUB이 나간다. 이미지 파일은 `{slug}/images/`(사진·지도), `{slug}/figures/`(mermaid 렌더 산출)에 둔다. 소싱 규칙(사용자 제공 우선·생성 대체·라이선스 불명 웹 이미지 금지)은 `profiles/practical/scaffolds.md` 참조.
 
+## 쪽 번호 (page-list)
+
+흘러가는 EPUB에는 고정된 쪽이 없어 리더가 진행률(%)만 보여 준다. 빌드 마지막에 `scripts/add_page_list.py`가 장(콘텐츠 문서)마다 새 쪽을 열고, 이후 공백을 뺀 글자 수 `chars_per_page`(매니페스트 선택 필드, 기본 700 — 신국판 한 쪽 남짓)마다 다음 블록 앞에 빈 `<span epub:type="pagebreak" role="doc-pagebreak" id="page-N">`을 넣고, `nav.xhtml`에 숨긴 `page-list`를 만든다. Thorium은 이 목록으로 현재 쪽 번호와 '쪽으로 이동'을 보여 준다. 인쇄본에서 온 쪽이 아니므로 리더 화면의 한 쪽과 정확히 맞지는 않는다. 실패해도 빌드는 그대로 진행되고 빌드 로그 `pages:` 줄에 남는다.
+
 ## 파일명 규칙
 
 - `{책-제목}-v{version}.epub`
@@ -97,6 +101,7 @@ EPUB의 `urn:uuid:*` 식별자는 **신간에 1회 발급**되고 이후 재빌�
 - [ ] 메타 조회: `pandoc -f epub -t plain --template=metadata.tpl` 등
 - [ ] `epubcheck` 통과 — 실패는 빌드 실패(`EPUBCHECK_STRICT` 기본 켜짐 → 종료 코드 `5`). 미설치 시 EPUB은 검증되지 않음(`brew install epubcheck` 권장)
 - [ ] 표지 alt 텍스트가 표지 xhtml에 실제로 들어갔는지 (`<img alt>` 또는 SVG `aria-label`/`<title>`)
+- [ ] 빌드 로그의 `pages:` 줄이 쪽 수(`N (700 chars/page)`)인지 — `skipped`면 쪽 번호 없는 책이 나간 것
 - [ ] 빌드 로그의 `images:` 줄에 `MISSING`이 없는지 — 있으면 이미지를 채우거나 참조를 제거 후 재빌드
 - [ ] (mermaid 사용 시) 빌드 로그의 `mermaid:` 줄이 `rendered to figures/fig-NN.svg via mmdc`인지 — 아니면 그림이 코드 fence로 남은 것
 - [ ] 재빌드 후에도 `identifier`(`urn:uuid:*`)가 직전 빌드와 동일한지
