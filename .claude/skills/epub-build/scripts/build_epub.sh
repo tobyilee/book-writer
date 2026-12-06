@@ -36,7 +36,9 @@ read_field() {
 }
 TITLE=$(read_field title)
 AUTHOR=$(read_field author)
-LANG=$(read_field language)
+# Not named LANG: that is the shell's locale variable, and overwriting it with
+# "ko"/"en" would leak a broken locale into pandoc, python and epubcheck.
+BOOK_LANG=$(read_field language)
 VERSION=$(read_field version)
 PUB_DATE=$(read_field pub_date)
 IDENTIFIER=$(read_field identifier)
@@ -48,9 +50,20 @@ HARNESS_VERSION=$(read_field harness_version)
 RIGHTS=$(read_field rights)
 COVER_ALT=$(read_field cover_alt)
 
+# Book language: ko (default) / en / ja. The full tag (e.g. en-US) goes to the
+# EPUB as-is; its primary subtag picks the language-dependent defaults below.
+if [[ -z "$BOOK_LANG" ]]; then
+  BOOK_LANG="ko"
+fi
+LANG_PRIMARY=$(printf '%s' "$BOOK_LANG" | tr '[:upper:]_' '[:lower:]-' | cut -d- -f1)
+
 # cover_alt default: "{title} 표지" — backs the EPUB a11y alternativeText claim.
 if [[ -z "$COVER_ALT" ]]; then
-  COVER_ALT="${TITLE} 표지"
+  case "$LANG_PRIMARY" in
+    en) COVER_ALT="Cover of ${TITLE}" ;;
+    ja) COVER_ALT="${TITLE} 表紙" ;;
+    *)  COVER_ALT="${TITLE} 표지" ;;
+  esac
 fi
 
 if [[ -z "$AUTHOR" ]]; then
@@ -132,7 +145,7 @@ fi
 # Values are JSON-quoted (a JSON string is a valid YAML double-quoted scalar),
 # so a quote, colon, or backslash in the title/description cannot break the file.
 META_YAML="${WS}/.meta.yaml"
-python3 - "$META_YAML" "$TITLE" "$SUBTITLE" "$AUTHOR" "$LANG" "$PUB_DATE" \
+python3 - "$META_YAML" "$TITLE" "$SUBTITLE" "$AUTHOR" "$BOOK_LANG" "$PUB_DATE" \
   "$IDENTIFIER" "$DESCRIPTION" "$GENRE" "$RIGHTS" <<'PYMETA'
 import json, sys
 keys = ["title", "subtitle", "author", "lang", "date",
@@ -211,7 +224,8 @@ if grep -q '```mermaid' "$MANUSCRIPT" 2>/dev/null; then
 MJSON
     # Python splits the manuscript on ```mermaid fences, renders each block to
     # an SVG with mmdc, and rewrites the fence to ![caption](figures/fig-NN.svg).
-    # A following "그림 N. ..." line becomes the image's alt text, and an image
+    # A following "그림 N. ..." line (en "Figure N. ...", ja "図N. ...") becomes
+    # the image's alt text, and an image
     # alone in its paragraph is a pandoc figure — so the caption renders as a
     # <figcaption> and the diagram carries real alternative text.
     if MMDC_BIN="$(command -v mmdc)" MMDC_CONF="$MERMAID_CONF" python3 - "$MANUSCRIPT" "$RENDERED_INPUT" "${WS}/figures" <<'PYMERMAID' 2>"${WS}/.mermaid_err"
@@ -221,7 +235,7 @@ mmdc = os.environ["MMDC_BIN"]
 conf = os.environ.get("MMDC_CONF", "")
 text = open(src, encoding="utf-8").read()
 pat = re.compile(
-    r"```mermaid[ \t]*\n(.*?)\n```[ \t]*(?:\n(?:[ \t]*\n)?[ \t]*(그림[ \t]*\d+[.:][^\n]*))?", re.DOTALL)
+    r"```mermaid[ \t]*\n(.*?)\n```[ \t]*(?:\n(?:[ \t]*\n)?[ \t]*((?:그림|Figure|Fig\.|図)[ \t]*\d+[.:：][^\n]*))?", re.DOTALL)
 n = 0
 def repl(m):
     global n
@@ -401,7 +415,8 @@ fi
 # Page numbers (v2.2.0, OPTIONAL, fully graceful). A reflowable EPUB has no
 # pages, so readers can only show a percentage. add_page_list.py starts a page
 # at every content document and then every ~chars_per_page visible characters
-# (manifest field, default 700 ≈ one 신국판 page), marks it with an empty
+# (manifest field; default by book language — ko 700 ≈ one 신국판 page,
+# ja 600, en 1500 — read from the EPUB's dc:language), marks it with an empty
 # epub:type="pagebreak" span, and adds a hidden nav page-list — Thorium shows
 # the page number and offers "go to page". Failure leaves the EPUB as built.
 PAGES_NOTE="not applied"
@@ -426,9 +441,11 @@ fi
 EPUBCHECK_STRICT="${EPUBCHECK_STRICT:-1}"
 EPUBCHECK_FAILED=0
 if command -v epubcheck >/dev/null 2>&1 && [[ -f "$OUTPUT" ]]; then
-  # Java needs a UTF-8 locale to open a Korean file name; without it epubcheck
+  # Java needs a UTF-8 locale to open a Korean or Japanese file name; without it epubcheck
   # reports the EPUB as missing.
-  if LC_ALL="${LC_ALL:-${LANG:-en_US.UTF-8}}" \
+  LOCALE_UTF8="${LC_ALL:-${LANG:-}}"
+  [[ "$LOCALE_UTF8" == *[Uu][Tt][Ff]* ]] || LOCALE_UTF8="en_US.UTF-8"
+  if LC_ALL="$LOCALE_UTF8" \
      JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8" \
      epubcheck "$OUTPUT" >"${WS}/.epubcheck.log" 2>&1; then
     CHECK_RESULT="passed"
@@ -460,7 +477,7 @@ fi
   echo "## Metadata"
   echo "- title: ${TITLE}"
   echo "- author: ${AUTHOR}"
-  echo "- language: ${LANG}"
+  echo "- language: ${BOOK_LANG}"
   echo "- version: ${VERSION}"
   echo "- pub_date: ${PUB_DATE}"
   echo "- identifier: ${IDENTIFIER}"

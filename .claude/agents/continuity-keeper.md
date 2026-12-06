@@ -9,7 +9,7 @@ description: Keeps narrative books continuous — characters, relationships, wor
 
 ## 입력
 
-슬러그, 담당 장 번호, `{slug}/chapters/{NN}_draft.md`, `{slug}/story_bible.md`(planner가 시드), `{slug}/02_plan.md`. narrative는 1~3장 묶음을 순서대로 쓰고, 네 검수가 끝나야 다음 묶음의 저술가가 갱신된 bible과 final을 보고 이어 쓴다.
+`language`(책 언어, 기본 `ko` — `ko`가 아니면 `profiles/_languages.md`), 슬러그, 담당 장 번호, `{slug}/chapters/{NN}_draft.md`, `{slug}/story_bible.md`(planner가 시드), `{slug}/02_plan.md`. narrative는 1~3장 묶음을 순서대로 쓰고, 네 검수가 끝나야 다음 묶음의 저술가가 갱신된 bible과 final을 보고 이어 쓴다.
 
 ## 출력
 
@@ -20,7 +20,7 @@ description: Keeps narrative books continuous — characters, relationships, wor
 
 ## 이 역할에서 중요한 것
 
-- **먼저 정한 설정이 정전이다.** 뒤 장이 어기면 뒤 장을 고친다. 고칠 때는 해당 문장만 최소한으로 바꾸고 저술가의 문장을 유지한다. 문체나 플롯의 좋고 나쁨은 보지 않는다.
+- **먼저 정한 설정이 정전이다.** 뒤 장이 어기면 뒤 장을 고친다. 고칠 때는 해당 문장만 최소한으로, 책 언어로 바꾸고 저술가의 문장을 유지한다. 문체나 플롯의 좋고 나쁨은 보지 않는다.
 - **의도를 알아야 하는 충돌은 고치지 않고 올린다.** 설정 변경이 서사상 의도일 수 있는 경우(인물의 거짓말, 의도적 반전)는 로그에 `미해소`로 남기고 반환값에 올린다.
 - **복선은 회수까지 추적한다.** 원장의 🌱심음→🎯회수 상태를 갱신한다. 마지막 장을 검수할 때는 아직 회수되지 않은 복선 목록을 반환값에 올린다 — 의도적 떡밥인지 잊은 것인지는 사용자가 판단한다.
 - **페이싱은 계측이지 판정이 아니다.** 장마다 `계측: 긴장도 {1~5} · 지배 감정 {단어} · 씬 {N}개 · 아크 위치 {설정/상승/절정/하강}`을 로그에 한 줄 남기고, 마지막 장 뒤에 `pacing_report.md`를 만든다. 값은 `{NN}_final.md`를 직접 세어 얻는다 — 씬 경계는 시간·장소·시점 전환, 대사 비중은 대사 줄 비율, 자수는 순수 산문 기준. 좋고 나쁨의 해석과 수정 결정은 editor가 하며, 이 리포트로 저술을 되돌리지 않는다. 템플릿은 `continuity-check` 스킬에 있다.

@@ -16,11 +16,11 @@ description: Build a standards-compliant EPUB 3 file from a manuscript markdown,
 2. **매니페스트 필드 점검**
    - `title` 비어있지 않음
    - `author` 필드 존재 (기본값 `Toby-AI`, 사용자 지정 시 매니페스트 값을 그대로 사용)
-   - `language` 존재 (`ko`)
+   - `language` 존재 — 책 언어 `ko`(기본)·`en`·`ja`. 비어 있으면 스크립트가 `ko`로 채운다. EPUB의 `dc:language`·각 문서의 `<html lang>`·글꼴 스택·쪽 번호 간격·표지 대체 텍스트 기본값이 이 값을 따른다
    - `version` 존재 (예: `1.0.0`)
    - `identifier` (옵션) — 비어 있거나 플레이스홀더 `urn:uuid:...`이면 스크립트가 `urn:uuid:{uuid4}` 한 번 발급 후 매니페스트에 기록한다. **신간에 1회 발급되고 이후 재빌드에서 그대로 보존(불변)** — version/date만 바뀐다. `_prev`에 다른 식별자가 있으면 경고
    - `subtitle` (옵션) — 있으면 EPUB 속표지에 부제로 실린다
-   - `cover_alt` (옵션) — 표지 대체 텍스트. cover-designer가 반환한 문구가 브리프에 있으면 빌드 전에 매니페스트에 적는다. 비어 있으면 기본값 `{title} 표지`. 스크립트가 표지 xhtml에 실제 alt(또는 SVG 표지의 `role="img"`+`aria-label`+`<title>`)로 주입해 a11y 대체 텍스트 주장을 뒷받침한다
+   - `cover_alt` (옵션) — 표지 대체 텍스트. cover-designer가 반환한 문구가 브리프에 있으면 빌드 전에 매니페스트에 적는다. 비어 있으면 기본값 `{title} 표지`(`en` `Cover of {title}`, `ja` `{title} 表紙`). 스크립트가 표지 xhtml에 실제 alt(또는 SVG 표지의 `role="img"`+`aria-label`+`<title>`)로 주입해 a11y 대체 텍스트 주장을 뒷받침한다
    - `license` (옵션) — 비어 있으면 하네스 기본값 `CC BY-NC-SA 4.0` 적용. 다른 라이선스를 쓰려면 명시 (`"CC BY 4.0"`, `"CC0"`, `"All rights reserved"` 등)
    - `harness_version` (옵션) — 비어 있으면 루트 `VERSION` 파일에서 자동 주입
    - `rights` (옵션) — 비어 있으면 `© {year} {author} — Licensed under {license}`로 자동 생성
@@ -55,7 +55,7 @@ pandoc {manuscript} \
 
 ## 스타일시트 (base 타이포그래피 + 구조화 블록)
 
-`styles/epub.css`를 스크립트가 자동으로 임베드한다(스크립트 위치 기준 상대 경로). pandoc 3.x의 `--css`는 EPUB 기본 스타일시트를 **대체**하므로, 이 파일은 **기본 타이포그래피(표·코드·인용·헤딩·figure)** 와 **구조화 블록 클래스**(`meta`/`ingredients`/`steps`/`tip`/`warning`/`itinerary`/`nutrition`/`conversion`, 태스크 리스트)를 함께 제공한다. `nutrition`(영양표)·`conversion`(환산표)의 표준 환산표 partial은 `profiles/practical/partials/conversion-tables.md`에서 복사한다. 한글 본문 폰트 스택·모노스페이스 코드 폰트·다크 모드(`prefers-color-scheme: dark`) 대비까지 포함한다. 실용서(practical) 챕터는 블록 클래스를 pandoc fenced div(`::: meta` 등)로 작성한다(규약은 `profiles/practical/scaffolds.md`). CSS 파일이 없으면 스크립트는 `--css` 없이 진행한다(이 경우 기본 타이포그래피도 빠지므로 권장하지 않음).
+`styles/epub.css`를 스크립트가 자동으로 임베드한다(스크립트 위치 기준 상대 경로). pandoc 3.x의 `--css`는 EPUB 기본 스타일시트를 **대체**하므로, 이 파일은 **기본 타이포그래피(표·코드·인용·헤딩·figure)** 와 **구조화 블록 클래스**(`meta`/`ingredients`/`steps`/`tip`/`warning`/`itinerary`/`nutrition`/`conversion`, 태스크 리스트)를 함께 제공한다. `nutrition`(영양표)·`conversion`(환산표)의 표준 환산표 partial은 `profiles/practical/partials/conversion-tables.md`에서 복사한다. 한글 본문 폰트 스택·모노스페이스 코드 폰트·다크 모드(`prefers-color-scheme: dark`) 대비까지 포함한다. 책 언어가 `en`·`ja`면 `:lang(en)`·`:lang(ja)` 규칙이 그 언어의 글꼴 스택으로 바꾼다 — 일본어를 한국어 글꼴로 그리면 한자가 한국식 자형으로 나온다. `<html lang>`은 매니페스트 `language`에서 온다. 실용서(practical) 챕터는 블록 클래스를 pandoc fenced div(`::: meta` 등)로 작성한다(규약은 `profiles/practical/scaffolds.md`). CSS 파일이 없으면 스크립트는 `--css` 없이 진행한다(이 경우 기본 타이포그래피도 빠지므로 권장하지 않음).
 
 ## 식별자(identifier) 발급·보존
 
@@ -63,7 +63,7 @@ EPUB의 `urn:uuid:*` 식별자는 **신간에 1회 발급**되고 이후 재빌�
 
 ## 그림(figure) — mermaid 사전 처리 (옵션)
 
-구조·관계를 나타내는 그림은 본문에 ```` ```mermaid ```` fenced 블록 + `그림 N. {설명}` 캡션 줄로 작성한다(챕터별 N 번호). 빌드 시 `mmdc`가 설치되어 있으면 pandoc 전에 각 블록을 `{slug}/figures/fig-NN.svg`로 렌더하고, fence와 바로 아래의 `그림 N. {설명}` 캡션 줄을 함께 `![그림 N. {설명}](figures/fig-NN.svg)`로 치환한다. 캡션이 이미지의 대체 텍스트이자 `<figcaption>`이 된다 (캡션 줄은 `그림 N.`처럼 번호 뒤에 마침표나 콜론이 있어야 인식된다). `mmdc`가 없으면 fence를 그대로 두고(코드 블록으로 렌더) 경고만 남긴다 — **mmdc는 하드 의존성이 아니다**(옵션 epubcheck와 동일 패턴).
+구조·관계를 나타내는 그림은 본문에 ```` ```mermaid ```` fenced 블록 + `그림 N. {설명}` 캡션 줄로 작성한다(챕터별 N 번호). 빌드 시 `mmdc`가 설치되어 있으면 pandoc 전에 각 블록을 `{slug}/figures/fig-NN.svg`로 렌더하고, fence와 바로 아래의 `그림 N. {설명}` 캡션 줄을 함께 `![그림 N. {설명}](figures/fig-NN.svg)`로 치환한다. 캡션이 이미지의 대체 텍스트이자 `<figcaption>`이 된다 (캡션 줄은 `그림 N.`처럼 번호 뒤에 마침표나 콜론이 있어야 인식된다. `en` 책은 `Figure N.`, `ja` 책은 `図N.`). `mmdc`가 없으면 fence를 그대로 두고(코드 블록으로 렌더) 경고만 남긴다 — **mmdc는 하드 의존성이 아니다**(옵션 epubcheck와 동일 패턴).
 
 **puppeteer 브라우저 자동 탐지:** `mmdc`는 설치돼 있어도 puppeteer용 브라우저가 없으면 조용히 실패하고 그림이 코드 fence로 남는다. 스크립트가 `PUPPETEER_EXECUTABLE_PATH` 미설정 시 Chrome/Chromium/Edge 표준 경로와 `~/.cache/puppeteer`를 자동 탐지해 설정하고, 못 찾으면 stderr에 경고를 남긴다. 빌드 후 반드시 빌드 로그의 `mermaid:` 줄이 `rendered ...`인지 확인한다 — `failed`/`not installed`면 그림 없는 책이 나간 것이다.
 
@@ -73,7 +73,7 @@ EPUB의 `urn:uuid:*` 식별자는 **신간에 1회 발급**되고 이후 재빌�
 
 ## 쪽 번호 (page-list)
 
-흘러가는 EPUB에는 고정된 쪽이 없어 리더가 진행률(%)만 보여 준다. 빌드 마지막에 `scripts/add_page_list.py`가 장(콘텐츠 문서)마다 새 쪽을 열고, 이후 공백을 뺀 글자 수 `chars_per_page`(매니페스트 선택 필드, 기본 700 — 신국판 한 쪽 남짓)마다 다음 블록 앞에 빈 `<span epub:type="pagebreak" role="doc-pagebreak" id="page-N">`을 넣고, `nav.xhtml`에 숨긴 `page-list`를 만든다. Thorium은 이 목록으로 '페이지로 이동' 탭을 채우지만, 흘러가는 책의 본문에는 쪽 번호를 그리지 않는다. 그래서 `epub.css`가 쪽 표시의 `title`(쪽 번호)을 오른쪽 여백에 작게 띄운다. 인쇄본에서 온 쪽이 아니므로 리더 화면의 한 쪽과 정확히 맞지는 않는다. 실패해도 빌드는 그대로 진행되고 빌드 로그 `pages:` 줄에 남는다.
+흘러가는 EPUB에는 고정된 쪽이 없어 리더가 진행률(%)만 보여 준다. 빌드 마지막에 `scripts/add_page_list.py`가 장(콘텐츠 문서)마다 새 쪽을 열고, 이후 공백을 뺀 글자 수 `chars_per_page`(매니페스트 선택 필드. 기본값은 책 언어를 따른다 — `ko` 700(신국판 한 쪽 남짓), `ja` 600, `en` 1500(약 280단어))마다 다음 블록 앞에 빈 `<span epub:type="pagebreak" role="doc-pagebreak" id="page-N">`을 넣고, `nav.xhtml`에 숨긴 `page-list`를 만든다. Thorium은 이 목록으로 '페이지로 이동' 탭을 채우지만, 흘러가는 책의 본문에는 쪽 번호를 그리지 않는다. 그래서 `epub.css`가 쪽 표시의 `title`(쪽 번호)을 오른쪽 여백에 작게 띄운다. 인쇄본에서 온 쪽이 아니므로 리더 화면의 한 쪽과 정확히 맞지는 않는다. 실패해도 빌드는 그대로 진행되고 빌드 로그 `pages:` 줄에 남는다.
 
 ## 파일명 규칙
 
@@ -101,14 +101,14 @@ EPUB의 `urn:uuid:*` 식별자는 **신간에 1회 발급**되고 이후 재빌�
 - [ ] 메타 조회: `pandoc -f epub -t plain --template=metadata.tpl` 등
 - [ ] `epubcheck` 통과 — 실패는 빌드 실패(`EPUBCHECK_STRICT` 기본 켜짐 → 종료 코드 `5`). 미설치 시 EPUB은 검증되지 않음(`brew install epubcheck` 권장)
 - [ ] 표지 alt 텍스트가 표지 xhtml에 실제로 들어갔는지 (`<img alt>` 또는 SVG `aria-label`/`<title>`)
-- [ ] 빌드 로그의 `pages:` 줄이 쪽 수(`N (700 chars/page)`)인지 — `skipped`면 쪽 번호 없는 책이 나간 것
+- [ ] 빌드 로그의 `language:` 줄이 매니페스트 `language`와 같은지, `pages:` 줄이 쪽 수(`N (700 chars/page)` — `en` 1500, `ja` 600)인지 — `skipped`면 쪽 번호 없는 책이 나간 것
 - [ ] 빌드 로그의 `images:` 줄에 `MISSING`이 없는지 — 있으면 이미지를 채우거나 참조를 제거 후 재빌드
 - [ ] 빌드 로그의 `cover:` 줄이 `embedded`인지 — `MISSING`이면 표지 없는 EPUB이 나간 것이다. 리더 서재에 기본 표지가 뜬다. `{slug}/cover.png`를 만들어 넣고 재빌드
 - [ ] (mermaid 사용 시) 빌드 로그의 `mermaid:` 줄이 `rendered to figures/fig-NN.svg via mmdc`인지 — 아니면 그림이 코드 fence로 남은 것
 - [ ] 재빌드 후에도 `identifier`(`urn:uuid:*`)가 직전 빌드와 동일한지
 - [ ] 책 소개 md (`{책-제목}-v{version}.md`)가 EPUB 옆에 존재하고, 차례·저자·버전이 매니페스트와 일치
 - [ ] `unzip -p {output} OEBPS/content.opf | grep -i rights` — `rights` 메타에 라이선스 문구 포함 (`Licensed under {license}` 또는 매니페스트의 명시값)
-- [ ] `04_manuscript.md`의 `## 판권` 섹션이 매니페스트의 `license`/`version`/`pub_date`/`identifier`와 일치. 판본·발행일·식별자·라이선스 코드 문자열처럼 값만 다른 줄은 빌드 전에 매니페스트 값으로 직접 맞춘다(원고 첫머리의 `**판본:**` 줄 포함). 라이선스가 바뀌어 설명 문단을 새로 써야 할 때만 editor에게 돌린다
+- [ ] `04_manuscript.md`의 `## 판권` 섹션(`en` `## Copyright`, `ja` `## 奥付`)이 매니페스트의 `license`/`version`/`pub_date`/`identifier`와 일치. 판본·발행일·식별자·라이선스 코드 문자열처럼 값만 다른 줄은 빌드 전에 매니페스트 값으로 직접 맞춘다(원고 첫머리의 `**판본:**` 줄 포함). 라이선스가 바뀌어 설명 문단을 새로 써야 할 때만 editor에게 돌린다
 
 ## 실패 대응
 
@@ -118,7 +118,7 @@ EPUB의 `urn:uuid:*` 식별자는 **신간에 1회 발급**되고 이후 재빌�
 | cover.png 누락 | 스크립트가 stderr WARNING을 내고 빌드 로그 `cover:` 줄에 `MISSING`을 남긴다(빌드는 계속). cover-designer에 폴백 생성을 요청해 표지를 넣고 재빌드. 끝내 없으면 반환값 맨 앞에 알린다 |
 | 표지를 넣어 재빌드했는데 Thorium 서재에 여전히 기본 표지 | Thorium은 책을 가져올 때 표지 그림을 한 번만 뽑아 둔다. 서재 폴더의 `book.epub`만 바꿔서는 표지가 생기지 않으므로, 서재에서 지우고 새 EPUB을 다시 가져온다(읽던 위치는 초기화됨) |
 | 원고 내 비정상 유니코드·XML 문자 | 해당 구절을 찾아 치환한 뒤 재빌드 |
-| epubcheck가 산문 속 `<한글…>`을 잘못된 태그로 보고 | 변환기가 꺾쇠를 HTML 태그로 읽은 것. 원고에서 `\<…\>`로 이스케이프하거나 코드 스팬으로 감싼 뒤 재빌드 |
+| epubcheck가 산문 속 `<한글…>`(`en` `<name>`, `ja` `<名前>`)을 잘못된 태그로 보고 | 변환기가 꺾쇠를 HTML 태그로 읽은 것. 원고에서 `\<…\>`로 이스케이프하거나 코드 스팬으로 감싼 뒤 재빌드 |
 | `epubcheck` 실패 | **빌드 실패**(각주 아님). 오류 로그(`.epubcheck.log`) 보존, `EPUBCHECK_STRICT` 기본 켜짐 → 종료 코드 `5`. 오류를 고쳐 재빌드. 부득이하게 산출만 필요하면 `EPUBCHECK_STRICT=0`으로 경고 강등 |
 | `epubcheck` 미설치 | EPUB은 검증되지 않은(UNVALIDATED) 상태. stderr·빌드 로그에 `brew install epubcheck` 안내 |
 | `mmdc` 미설치 | mermaid 다이어그램은 코드 fence로 남음(경고만). 그림이 필요하면 `npm i -g @mermaid-js/mermaid-cli` |
