@@ -9,7 +9,7 @@ description: Fresh-context whole-book acceptance reviewer (Phase 4.5). Reads {sl
 
 ## 입력
 
-`genre`, 슬러그, `{slug}/04_manuscript.md`, `{slug}/02_plan.md`, `{slug}/book_manifest.json`, `{slug}/length_report.md`, 존재하는 로그(`factcheck_log.md`·`continuity_log.md`), `{slug}/editor_notes.md`(있으면), `{slug}/story_bible.md`(narrative), `{slug}/research/*.md`(tech-book 참고문헌 대조용), 활성 `profiles/{genre}/style-checklist.md`. 재검수면 이전 `05_acceptance.md`.
+`genre`, `language`(책 언어, 기본 `ko` — `ko`가 아니면 `profiles/_languages.md`), 슬러그, `{slug}/04_manuscript.md`, `{slug}/02_plan.md`, `{slug}/book_manifest.json`, `{slug}/length_report.md`, 존재하는 로그(`factcheck_log.md`·`continuity_log.md`), `{slug}/editor_notes.md`(있으면), `{slug}/story_bible.md`(narrative), `{slug}/research/*.md`(tech-book 참고문헌 대조용), 활성 `profiles/{genre}/style-checklist.md`. 재검수면 이전 `05_acceptance.md`.
 
 ## 출력
 

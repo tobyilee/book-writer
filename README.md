@@ -1,11 +1,13 @@
 # Book Writer — AI 책 저술 자동화 하네스
 
-[![Version](https://img.shields.io/badge/harness-v2.2.3-blue.svg)](VERSION) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Books: CC BY-NC-SA 4.0](https://img.shields.io/badge/books-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+**한국어** · [English](README.en.md) · [日本語](README.ja.md)
 
-주제, 주요 내용, 대상 독자만 주면 리서치부터 EPUB 빌드까지 한 번에 수행하는 **에이전트 하네스**다. v1.3.0부터 **장르별 문체 프로필**을 지원한다 — 기술서(Toby 문체)·소설·실용서(요리/여행)·에세이. 장르는 자동 감지 후 확인하며, 기본값은 `tech-book`이다 (아래 [장르 프로필](#장르-프로필) 참고). 저자명은 기본값 `Toby-AI`에서 원하는 값으로 바꿀 수 있다 (아래 [저자명 변경](#저자명-변경) 참고).
+[![Version](https://img.shields.io/badge/harness-v2.3.0-blue.svg)](VERSION) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Books: CC BY-NC-SA 4.0](https://img.shields.io/badge/books-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+주제, 주요 내용, 대상 독자만 주면 리서치부터 EPUB 빌드까지 한 번에 수행하는 **에이전트 하네스**다. v1.3.0부터 **장르별 문체 프로필**을 지원한다 — 기술서(Toby 문체)·소설·실용서(요리/여행)·에세이. 장르는 자동 감지 후 확인하며, 기본값은 `tech-book`이다 (아래 [장르 프로필](#장르-프로필) 참고). 저자명은 기본값 `Toby-AI`에서 원하는 값으로 바꿀 수 있다 (아래 [저자명 변경](#저자명-변경) 참고). v2.3.0부터 책을 **한국어(기본)·영어·일본어**로 쓸 수 있다 (아래 [책 언어](#책-언어) 참고).
 
 - **Repo:** https://github.com/tobyilee/book-writer
-- **하네스 버전:** `v2.2.3` (단일 출처: 프로젝트 루트 [`VERSION`](VERSION). 변경 이력은 [CLAUDE.md](CLAUDE.md#변경-이력) 참조)
+- **하네스 버전:** `v2.3.0` (단일 출처: 프로젝트 루트 [`VERSION`](VERSION). 변경 이력은 [CLAUDE.md](CLAUDE.md#변경-이력) 참조)
 - **라이선스:** 하네스 코드는 **MIT** ([`LICENSE`](LICENSE)). 산출되는 책 콘텐츠 기본값은 **CC BY-NC-SA 4.0** — `book_manifest.json`의 `license` 필드로 책별 오버라이드 가능
 - **실행 환경:** [Claude Code](https://claude.com/claude-code) + Claude Agent SDK
 - **저자 모델:** 모든 에이전트가 현재 세션의 모델 설정을 그대로 상속한다 (에이전트별 `model` 고정 없음)
@@ -131,14 +133,14 @@ Claude Code 프롬프트에 주제·내용·대상 독자를 자연어로 입력
 - `editor`가 `04_manuscript.md`로 통합 — 장 간 정합(묶음마다 갈린 예제 정전, 한 장에서만 정정된 사실), 묶음 경계 전환, 용어 통일, 통권 변주(반복되는 오프닝·클로징·말버릇) 교정, 서문·에필로그·참고문헌(원장 그대로)·콜로폰, `book_manifest.json`, `length_report.md`
 - 로그는 역할별 단일 파일(`factcheck_log.md`·`continuity_log.md`)에 장마다 즉시 append (병렬 검수자가 동시에 쓰므로 셸 `>>`로만)
 - 통합 뒤의 정본은 `04_manuscript.md` — 이후 수정은 원고에 직접 한다
-- (practical 요리 계열) editor가 `profiles/practical/partials/conversion-tables.md`의 환산표를 부록에 싣는다
+- (practical 요리 계열) editor가 `profiles/practical/partials/conversion-tables.md`의 환산표를 부록에 싣는다 (영어·일본어 책은 같은 값의 `conversion-tables.en.md`·`conversion-tables.ja.md`)
 
 **왜 이 구조인가?** 현행 Opus 모델은 명확한 기준을 주면 스스로 점검하며 쓴다. 그래서 검수 왕복을 겹겹이 쌓는 대신, 저술가 자신이 알기 어려운 두 가지 — 자기가 쓴 사실의 오류, 다른 장과의 충돌 — 만 독립 검수로 잡고, 책 전체에서만 보이는 문제는 editor와 수락 게이트가 한 번씩 본다.
 
 ### Phase 4.5: 통권 수락 검수 (신선 컨텍스트 게이트)
 
 - `manuscript-reviewer`가 `manuscript-acceptance` 스킬로 **editor와 분리된 새 컨텍스트**에서 통권을 판정한다 (원고를 만든 쪽이 스스로 승인하지 않음)
-- 챕터 완비·분량, 금지 마커(`(사실 확인 필요)`·`[리서치 공백]`·`[미완성]`), 사실 미결과 참고문헌 원장 대조, 용어·voice·변주, 상호 참조, 약속 이행, 부속 자료, (narrative) 연속성
+- 챕터 완비·분량, 금지 마커(`(사실 확인 필요)`·`[리서치 공백]`·`[미완성]`·`[이미지 예정]`과 그 영어·일본어 형태), 사실 미결과 참고문헌 원장 대조, 용어·voice·변주, 상호 참조, 약속 이행, 부속 자료, (narrative) 연속성
 - 판정을 `05_acceptance.md`에 기록 — **ACCEPT**면 Phase 5로, **BLOCK**이면 담당자에게 조치를 한 번 보내고 재판정, 그래도 BLOCK이면 사용자 판단
 
 ### Phase 5: EPUB 빌드 + 책 소개
@@ -201,6 +203,25 @@ v1.3.0부터 문체·구조·검수 기준은 장르별 프로필로 관리된�
 - 확정 장르는 `book_manifest.json`의 `genre` 필드에 기록되어 재실행 시 결정적으로 재사용된다
 - 확장 후속(장르별 fact-checker·구조화 EPUB·소설 연속성 추적)은 [`docs/harness-roadmap.md`](docs/harness-roadmap.md)
 
+### 책 언어
+
+책은 한국어(`ko`, 기본값)·영어(`en`)·일본어(`ja`)로 쓸 수 있다. 지정하는 방법은 둘이다 — 프롬프트에 `언어: {값}` 한 줄을 넣거나(`Language:`·`言語:`도 같다), 요청 문장에 "영어로 써줘"·"write the book in Japanese"처럼 분명히 적는다. 둘 다 없으면 지금까지와 똑같이 한국어 책이 나온다. 프롬프트를 영어나 일본어로 썼다는 것만으로는 책 언어가 바뀌지 않는다.
+
+```
+주제: Effective SQL query tuning
+언어: en
+대상 독자: 백엔드 주니어 개발자
+이 주제로 책 써줘.
+```
+
+- **책 언어를 따르는 것:** 독자가 읽는 모든 글 — 제목, 장 본문, 장 헤딩(`# 1장.` / `# Chapter 1.` / `# 第1章`), 서문·에필로그·참고문헌 헤딩, 콜로폰, 그림 캡션, 표지의 글자, 책 소개 markdown
+- **한국어로 남는 것:** 하네스 안에서만 도는 것 — 에이전트 지침, 계획의 틀, 검수 로그, 판정문, 완료 보고
+- **분량 단위:** 한국어·일본어는 글자 수, 영어는 단어 수로 잰다 (한국어 기준값 × 0.4). `length_report.py`와 ±15% 목표가 그 단위를 쓴다
+- **EPUB:** 매니페스트 `language`가 `dc:language`와 `<html lang>`으로 들어가고, `epub.css`가 그 언어의 글꼴 스택을 고른다. 쪽 번호 간격(`chars_per_page`) 기본값도 언어를 따른다 — `ko` 700, `ja` 600, `en` 1500
+- **문체 프로필(임시):** 지금의 장르 프로필은 한국어 문체 규칙이다. 영어·일본어 전용 프로필이 생기기 전까지 저술가는 프로필의 구조와 의도만 가져오고 한국어 어미 규칙은 옮기지 않는다 ([`profiles/_registry.md`](profiles/_registry.md)의 "다른 언어로 쓸 때")
+- 언어별 표기(헤딩·콜로폰 라벨·작업 마커·단위)의 단일 출처는 [`profiles/_languages.md`](profiles/_languages.md)
+- 확정된 언어는 `book_manifest.json`의 `language`에 기록되어 재실행 시 그대로 쓰인다
+
 ### 문체 조정
 
 특정 장르의 톤을 바꾸려면 해당 `profiles/{genre}/voice.md`(와 `scaffolds.md`·`style-checklist.md`)를 수정한다. `tech-book`의 뿌리는 루트 `toby-book-writing-style.md`이며 하위호환을 위해 유지된다. 새 장르를 추가하려면 `profiles/{새장르}/`에 세 파일을 만들고 `profiles/_registry.md` 표에 행을 추가한다.
@@ -245,11 +266,12 @@ v1.3.0부터 문체·구조·검수 기준은 장르별 프로필로 관리된�
 ```
 book-writer/
 ├── CLAUDE.md                        # 하네스 포인터 + 변경 이력 (새 세션 자동 로드)
-├── README.md                        # 이 파일
+├── README.md                        # 이 파일 (README.en.md · README.ja.md 는 번역본)
 ├── VERSION                          # 하네스 버전 단일 출처
 ├── toby-book-writing-style.md       # tech-book 프로필의 뿌리 (하위호환)
 ├── profiles/                        # 장르별 문체 프로필 (v1.3.0+)
 │   ├── _registry.md                 # 장르 목록 + 자동 감지 규칙
+│   ├── _languages.md                # 책 언어(ko·en·ja)별 표기·단위 (v2.3.0+)
 │   ├── tech-book/                   # voice.md / scaffolds.md / style-checklist.md
 │   ├── narrative/                   # 〃
 │   ├── practical/                   # 〃
@@ -287,12 +309,13 @@ book-writer/
         ├── fact-check/              # tech-book 사실 검증 (v1.4.0+)
         ├── continuity-check/        # narrative 연속성 검수 (v1.7.0+)
         ├── book-editing/
-        │   └── scripts/length_report.py  # 장별 산문 분량 실측
+        │   └── scripts/             # length_report.py(분량 실측) · manuscript_lint.py(마커·구조 점검) · book_lang.py(언어 표)
         ├── manuscript-acceptance/   # 통권 수락 게이트 (Phase 4.5, v1.8.0+)
         ├── cover-design/
         └── epub-build/
             ├── scripts/
-            │   └── build_epub.sh
+            │   ├── build_epub.sh
+            │   └── add_page_list.py # 쪽 번호 (v2.2.0+)
             └── styles/
                 └── epub.css        # 구조화 블록 스타일 (v1.5.0+)
 ```

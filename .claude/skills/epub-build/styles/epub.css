@@ -14,6 +14,17 @@ body {
   line-height: 1.6;
   font-family: 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
 }
+/* 책 언어별 본문 글꼴. <html lang> 은 매니페스트 `language` 에서 온다(ko 는 위 기본값 그대로).
+   ja 를 한국어 글꼴 스택으로 그리면 한자가 한국식 자형으로 나오고, en 은 고딕보다 본문용
+   세리프가 긴 글에 맞다. 일본어는 줄 간격을 조금 넓히고 금칙 처리를 엄격하게 둔다. */
+body:lang(ja) {
+  font-family: 'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP','Noto Sans CJK JP',Meiryo,sans-serif;
+  line-height: 1.8;
+  line-break: strict;
+}
+body:lang(en) {
+  font-family: Georgia,'Iowan Old Style','Palatino Linotype','Noto Serif','Times New Roman',serif;
+}
 /* 참고문헌의 맨 URL처럼 공백 없는 긴 문자열이 화면 밖으로 나가지 않게 — 들어갈 자리가 없을 때만 끊는다 */
 body { overflow-wrap: break-word; }
 
@@ -44,6 +55,9 @@ div.sourceCode pre > code.sourceCode { white-space: pre-wrap; overflow-wrap: any
 div.sourceCode pre > code.sourceCode > span { max-width: 100%; text-indent: -2em; padding-left: 2em; box-sizing: border-box; }
 body div.sourceCode { overflow: visible; }
 code, pre { font-family: 'SFMono-Regular',Consolas,'D2Coding','Noto Sans Mono CJK KR',monospace; }
+/* 코드 속 주석도 책 언어의 글자로 — 한국어 고정폭 글꼴 대신 그 언어의 것을 쓴다 */
+:lang(ja) code, :lang(ja) pre { font-family: 'SFMono-Regular',Consolas,'Noto Sans Mono CJK JP','Osaka-Mono','MS Gothic',monospace; }
+:lang(en) code, :lang(en) pre { font-family: 'SFMono-Regular',Consolas,Menlo,'Liberation Mono',monospace; }
 
 figure { text-align: center; margin: 1.2em 0; }
 figcaption { font-size: 0.9em; color: #555; }

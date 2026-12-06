@@ -9,7 +9,7 @@ description: Generate a book cover image (1600x2560 PNG) based on title, topic m
 
 ## 절차
 
-1. **입력 확인** — 책 제목, 부제(있으면), 주제 분위기, 대상 독자
+1. **입력 확인** — 책 제목, 부제(있으면), 주제 분위기, 대상 독자, 책 언어(`language`, 기본 `ko`). 표지의 제목·부제는 책 언어 그대로 넣는다
 2. **콘셉트 3안 구상**
    - A: 미니멀리즘 — 심볼 하나 + 큰 타이포
    - B: 일러스트형 — 주제 메타포 이미지
@@ -67,7 +67,7 @@ convert -size 1600x2560 \
   {slug}/cover.png
 ```
 
-폰트가 없으면 `-font Helvetica` 또는 시스템 기본 폰트 사용.
+폰트가 없으면 `-font Helvetica` 또는 시스템 기본 폰트 사용. 책 언어에 맞는 폰트를 쓴다 — `ja`는 `Hiragino-Sans`(한국어 폰트로 그리면 한자가 한국식 자형이거나 빠진다), `en`은 `Georgia`나 `Helvetica`. `magick -list font`로 설치된 이름을 확인한다.
 
 ## 검증 체크
 
@@ -91,7 +91,7 @@ convert -size 1600x2560 \
   ...
   ```
 - Result: cover.png
-- Alt text: {표지를 한 문장으로 묘사 — epub-builder가 매니페스트 `cover_alt`에 옮긴다}
+- Alt text: {표지를 책 언어의 한 문장으로 묘사 — epub-builder가 매니페스트 `cover_alt`에 옮긴다}
 - Notes: {성공/조정 필요 부분}
 
 ## Version 2 ...
