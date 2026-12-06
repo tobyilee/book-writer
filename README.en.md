@@ -74,7 +74,7 @@ Length: about 150 pages
 Write a book on this topic.
 ```
 
-The `언어: en` line sets the book language (`Language: en` and `言語: en` also work). Without it the book is written in Korean. The other setting lines (`장르:`, `저자:`, `라이선스:`, `모드:`) use Korean keys; the rest of the prompt can be in any language.
+There are two ways to set the book language: a setting line, `언어: en` (`Language: en` and `言語: en` also work), or a clear request in the text, such as "write the book in English". With neither, the book is written in Korean — writing the prompt in English does not change the book language by itself. The other setting lines (`장르:`, `저자:`, `라이선스:`, `모드:`) use Korean keys; the rest of the prompt can be in any language.
 
 The orchestrator goes from Phase 0 to Phase 5 in order and calls the agents each phase needs. It stops once to ask you to approve the plan.
 
@@ -138,14 +138,14 @@ The orchestrator goes from Phase 0 to Phase 5 in order and calls the agents each
 - `editor` integrates everything into `04_manuscript.md` — cross-chapter consistency (example canon that split between blocks, facts corrected in only one chapter), transitions at block borders, term unification, whole-book variation (repeated openings, closings, and verbal tics), the preface, epilogue, references (as recorded in the ledger), and colophon, `book_manifest.json`, and `length_report.md`
 - Logs go to one file per role (`factcheck_log.md`, `continuity_log.md`), appended per chapter immediately (with shell `>>` only, because parallel checkers write at the same time)
 - After integration the source of truth is `04_manuscript.md` — later edits go directly into the manuscript
-- (practical, cooking) the editor puts the conversion tables from `profiles/practical/partials/conversion-tables.md` in an appendix
+- (practical, cooking) the editor puts the conversion tables from `profiles/practical/partials/conversion-tables.md` in an appendix (English and Japanese books use `conversion-tables.en.md` and `conversion-tables.ja.md`, with the same values)
 
 **Why this structure?** Current Opus models check their own work when they get a clear standard. So the harness does not stack rounds of review. Independent checks catch only the two things a writer cannot easily see — errors in its own facts, and conflicts with other chapters — and the editor and the acceptance gate each look once at the problems that show only across the whole book.
 
 ### Phase 4.5: Whole-book acceptance (fresh-context gate)
 
 - `manuscript-reviewer` judges the whole book with the `manuscript-acceptance` skill in **a new context separate from the editor** (the side that made the manuscript does not approve it)
-- It checks chapter completeness and length, forbidden markers (`(사실 확인 필요)`, `[리서치 공백]`, `[미완성]`, and their English and Japanese forms), open factual issues and the references against the ledger, terms, voice, and variation, cross-references, kept promises, front and back matter, and (narrative) continuity
+- It checks chapter completeness and length, forbidden markers (`(사실 확인 필요)`, `[리서치 공백]`, `[미완성]`, `[이미지 예정]`, and their English and Japanese forms), open factual issues and the references against the ledger, terms, voice, and variation, cross-references, kept promises, front and back matter, and (narrative) continuity
 - The verdict goes to `05_acceptance.md` — **ACCEPT** moves to Phase 5; **BLOCK** sends the fixes to their owners once and re-judges; if it is still BLOCK, you decide
 
 ### Phase 5: EPUB build + book introduction
@@ -210,7 +210,7 @@ Since v1.3.0 the voice, structure, and review standard are managed as genre prof
 
 ### Book language
 
-A book can be written in Korean (`ko`, the default), English (`en`), or Japanese (`ja`). Put one line, `언어: {value}`, in the prompt. Without it you get a Korean book, exactly as before.
+A book can be written in Korean (`ko`, the default), English (`en`), or Japanese (`ja`). There are two ways to set it: put one line, `언어: {value}`, in the prompt (`Language:` and `言語:` also work), or say it clearly in the request, such as "write the book in Japanese" or "영어로 써줘". With neither, you get a Korean book, exactly as before. Writing the prompt in English or Japanese does not change the book language by itself.
 
 ```
 Topic: Effective SQL query tuning

@@ -55,7 +55,7 @@ pandoc {manuscript} \
 
 ## 스타일시트 (base 타이포그래피 + 구조화 블록)
 
-`styles/epub.css`를 스크립트가 자동으로 임베드한다(스크립트 위치 기준 상대 경로). pandoc 3.x의 `--css`는 EPUB 기본 스타일시트를 **대체**하므로, 이 파일은 **기본 타이포그래피(표·코드·인용·헤딩·figure)** 와 **구조화 블록 클래스**(`meta`/`ingredients`/`steps`/`tip`/`warning`/`itinerary`/`nutrition`/`conversion`, 태스크 리스트)를 함께 제공한다. `nutrition`(영양표)·`conversion`(환산표)의 표준 환산표 partial은 `profiles/practical/partials/conversion-tables.md`에서 복사한다. 한글 본문 폰트 스택·모노스페이스 코드 폰트·다크 모드(`prefers-color-scheme: dark`) 대비까지 포함한다. 책 언어가 `en`·`ja`면 `:lang(en)`·`:lang(ja)` 규칙이 그 언어의 글꼴 스택으로 바꾼다 — 일본어를 한국어 글꼴로 그리면 한자가 한국식 자형으로 나온다. `<html lang>`은 매니페스트 `language`에서 온다. 실용서(practical) 챕터는 블록 클래스를 pandoc fenced div(`::: meta` 등)로 작성한다(규약은 `profiles/practical/scaffolds.md`). CSS 파일이 없으면 스크립트는 `--css` 없이 진행한다(이 경우 기본 타이포그래피도 빠지므로 권장하지 않음).
+`styles/epub.css`를 스크립트가 자동으로 임베드한다(스크립트 위치 기준 상대 경로). pandoc 3.x의 `--css`는 EPUB 기본 스타일시트를 **대체**하므로, 이 파일은 **기본 타이포그래피(표·코드·인용·헤딩·figure)** 와 **구조화 블록 클래스**(`meta`/`ingredients`/`steps`/`tip`/`warning`/`itinerary`/`nutrition`/`conversion`, 태스크 리스트)를 함께 제공한다. `nutrition`(영양표)·`conversion`(환산표)의 표준 환산표 partial은 `profiles/practical/partials/conversion-tables.md`(`en`·`ja` 책은 `conversion-tables.{language}.md`)에서 복사한다. 한글 본문 폰트 스택·모노스페이스 코드 폰트·다크 모드(`prefers-color-scheme: dark`) 대비까지 포함한다. 책 언어가 `en`·`ja`면 `:lang(en)`·`:lang(ja)` 규칙이 그 언어의 글꼴 스택으로 바꾼다 — 일본어를 한국어 글꼴로 그리면 한자가 한국식 자형으로 나온다. `<html lang>`은 매니페스트 `language`에서 온다. 실용서(practical) 챕터는 블록 클래스를 pandoc fenced div(`::: meta` 등)로 작성한다(규약은 `profiles/practical/scaffolds.md`). CSS 파일이 없으면 스크립트는 `--css` 없이 진행한다(이 경우 기본 타이포그래피도 빠지므로 권장하지 않음).
 
 ## 식별자(identifier) 발급·보존
 

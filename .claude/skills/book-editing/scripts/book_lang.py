@@ -32,11 +32,13 @@ UNITS = {
     "en": {"unit": "words", "label": "단어", "suffix": "단어", "scale": 0.4, "min_target": 200},
 }
 
-# Leftover working markers. They must not reach the built book.
+# Leftover working markers. They must not reach the built book. A square-bracket
+# marker may carry a description after a colon: `[이미지 예정: 완성 사진]`,
+# `[image pending: plated dish]`, `[画像予定：盛り付け]`.
 MARKERS = {
-    "ko": ["(사실 확인 필요)", "[리서치 공백]", "[미완성]"],
-    "en": ["(fact check needed)", "[research gap]", "[incomplete]"],
-    "ja": ["(要事実確認)", "[リサーチ不足]", "[未完成]"],
+    "ko": ["(사실 확인 필요)", "[리서치 공백]", "[미완성]", "[이미지 예정]"],
+    "en": ["(fact check needed)", "[research gap]", "[incomplete]", "[image pending]"],
+    "ja": ["(要事実確認)", "[リサーチ不足]", "[未完成]", "[画像予定]"],
 }
 
 # Back matter that must be a `#` heading (a `##` is absorbed into the last chapter).
@@ -45,6 +47,12 @@ BACK_MATTER = {
     "en": ["Epilogue", "References", "Appendix", "Author's Note", "Afterword"],
     "ja": ["おわりに", "エピローグ", "参考文献", "付録", "あとがき", "むすび"],
 }
+
+# The number of a chapter or appendix heading itself (`# 3장.`, `# Chapter 3.`,
+# `# 第3章`, `# Appendix A.`) is not a reference. The rest of the heading text and
+# every other heading (`## 3장에서 배운 내용`) are still checked.
+HEADING_NUMBER = re.compile(
+    r"^(#\s+)(?:" + CHAPTER_HEAD + r"|(?:부록|Appendix|付録)\s*[A-Z])(?=[.:：\s]|$)")
 
 # Chapter-number references (callbacks and previews) to cross-check.
 CHAPTER_REFS = {

@@ -133,14 +133,14 @@ Claude Code 프롬프트에 주제·내용·대상 독자를 자연어로 입력
 - `editor`가 `04_manuscript.md`로 통합 — 장 간 정합(묶음마다 갈린 예제 정전, 한 장에서만 정정된 사실), 묶음 경계 전환, 용어 통일, 통권 변주(반복되는 오프닝·클로징·말버릇) 교정, 서문·에필로그·참고문헌(원장 그대로)·콜로폰, `book_manifest.json`, `length_report.md`
 - 로그는 역할별 단일 파일(`factcheck_log.md`·`continuity_log.md`)에 장마다 즉시 append (병렬 검수자가 동시에 쓰므로 셸 `>>`로만)
 - 통합 뒤의 정본은 `04_manuscript.md` — 이후 수정은 원고에 직접 한다
-- (practical 요리 계열) editor가 `profiles/practical/partials/conversion-tables.md`의 환산표를 부록에 싣는다
+- (practical 요리 계열) editor가 `profiles/practical/partials/conversion-tables.md`의 환산표를 부록에 싣는다 (영어·일본어 책은 같은 값의 `conversion-tables.en.md`·`conversion-tables.ja.md`)
 
 **왜 이 구조인가?** 현행 Opus 모델은 명확한 기준을 주면 스스로 점검하며 쓴다. 그래서 검수 왕복을 겹겹이 쌓는 대신, 저술가 자신이 알기 어려운 두 가지 — 자기가 쓴 사실의 오류, 다른 장과의 충돌 — 만 독립 검수로 잡고, 책 전체에서만 보이는 문제는 editor와 수락 게이트가 한 번씩 본다.
 
 ### Phase 4.5: 통권 수락 검수 (신선 컨텍스트 게이트)
 
 - `manuscript-reviewer`가 `manuscript-acceptance` 스킬로 **editor와 분리된 새 컨텍스트**에서 통권을 판정한다 (원고를 만든 쪽이 스스로 승인하지 않음)
-- 챕터 완비·분량, 금지 마커(`(사실 확인 필요)`·`[리서치 공백]`·`[미완성]`과 그 영어·일본어 형태), 사실 미결과 참고문헌 원장 대조, 용어·voice·변주, 상호 참조, 약속 이행, 부속 자료, (narrative) 연속성
+- 챕터 완비·분량, 금지 마커(`(사실 확인 필요)`·`[리서치 공백]`·`[미완성]`·`[이미지 예정]`과 그 영어·일본어 형태), 사실 미결과 참고문헌 원장 대조, 용어·voice·변주, 상호 참조, 약속 이행, 부속 자료, (narrative) 연속성
 - 판정을 `05_acceptance.md`에 기록 — **ACCEPT**면 Phase 5로, **BLOCK**이면 담당자에게 조치를 한 번 보내고 재판정, 그래도 BLOCK이면 사용자 판단
 
 ### Phase 5: EPUB 빌드 + 책 소개
@@ -205,7 +205,7 @@ v1.3.0부터 문체·구조·검수 기준은 장르별 프로필로 관리된�
 
 ### 책 언어
 
-책은 한국어(`ko`, 기본값)·영어(`en`)·일본어(`ja`)로 쓸 수 있다. 프롬프트에 `언어: {값}` 한 줄을 넣는다. 넣지 않으면 지금까지와 똑같이 한국어 책이 나온다.
+책은 한국어(`ko`, 기본값)·영어(`en`)·일본어(`ja`)로 쓸 수 있다. 지정하는 방법은 둘이다 — 프롬프트에 `언어: {값}` 한 줄을 넣거나(`Language:`·`言語:`도 같다), 요청 문장에 "영어로 써줘"·"write the book in Japanese"처럼 분명히 적는다. 둘 다 없으면 지금까지와 똑같이 한국어 책이 나온다. 프롬프트를 영어나 일본어로 썼다는 것만으로는 책 언어가 바뀌지 않는다.
 
 ```
 주제: Effective SQL query tuning

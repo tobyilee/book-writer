@@ -16,6 +16,8 @@ ko and ja count characters with spaces, without newlines; en counts words.
 Flags chapters under 70% or over 150% of the median, chapters
 more than 20% off the plan's 예상 분량, and a first chapter below the median.
 """
+from __future__ import annotations  # `dict[int, str]` annotations must not be evaluated on Python 3.8
+
 import glob
 import os
 import re

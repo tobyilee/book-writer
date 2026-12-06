@@ -14,7 +14,7 @@ description: Integrate all finished chapters into a single book-ready manuscript
 3. 1장부터 순서대로 읽으며 전환부를 다듬는다 — 끝-시작 연결이 갑작스럽지 않은지, 여러 장이 같은 이음말로 끝나지 않는지.
 4. 용어를 `02_plan.md`의 "용어 표기"에 맞춰 통일하고, 뒤 장이 앞 개념을 쓸 때 "앞서 3장에서 살펴봤듯이 ~" 같은 콜백을 자연스럽게 넣는다. 콜백의 장 번호는 실제 그 내용이 있는 장이어야 한다. 저술가가 써 둔 콜백과 예고("3장에서 봤듯이", "9장에서 다룬다")도 가리키는 장에 실제로 그 내용이 있는지 확인한다 — 저술가는 다른 묶음의 원고를 보지 못하고 썼다.
 5. 통권 변주를 점검하고 고친다 (아래).
-6. 부속 자료(서문·목차·에필로그·참고문헌·콜로폰)를 장르에 맞게, 책 언어로 쓴다 (`ko`가 아니면 헤딩과 콜로폰 라벨은 `profiles/_languages.md`의 지면 규약). practical 요리 계열이면 `profiles/practical/partials/conversion-tables.md`의 환산표를 부록에 복사한다.
+6. 부속 자료(서문·목차·에필로그·참고문헌·콜로폰)를 장르에 맞게, 책 언어로 쓴다 (`ko`가 아니면 헤딩과 콜로폰 라벨은 `profiles/_languages.md`의 지면 규약). practical 요리 계열이면 `profiles/practical/partials/conversion-tables.md`의 환산표를 부록에 복사한다 — 책 언어가 `en`·`ja`면 같은 값의 `conversion-tables.en.md`·`conversion-tables.ja.md`를 쓴다(한국어 표를 영어·일본어 책에 싣지 않는다).
 7. `04_manuscript.md`로 합본하고, `book_manifest.json`을 쓰고, 빌드 안전 점검(아래)을 한 뒤 분량 리포트를 만든다.
 
 ## 장 간 정합

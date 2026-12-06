@@ -30,7 +30,7 @@ description: Whole-book acceptance gate run by a fresh-context reviewer before E
    ```bash
    python3 .claude/skills/book-editing/scripts/manuscript_lint.py {slug} --only markers
    ```
-   `(사실 확인 필요)`·`[리서치 공백]`·`[미완성]`과 그 `en`·`ja` 형태를 책 언어와 상관없이 모두 찾는다. 마커가 있으면 종료 코드가 1이다.
+   `(사실 확인 필요)`·`[리서치 공백]`·`[미완성]`·`[이미지 예정]`과 그 `en`·`ja` 형태를 책 언어와 상관없이 모두 찾는다. `[이미지 예정: 완성 사진]`처럼 설명이 붙은 형태도 찾는다. 마커가 있으면 종료 코드가 1이다.
 2. 챕터 완비와 분량을 확인한다.
    ```bash
    python3 .claude/skills/book-editing/scripts/manuscript_lint.py {slug} --only chapters

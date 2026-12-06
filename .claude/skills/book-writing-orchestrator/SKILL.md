@@ -1,6 +1,6 @@
 ---
 name: book-writing-orchestrator
-description: Orchestrate a full book-writing workflow from topic to finished EPUB with cover image. Use when the user asks to "write a book", "draft a book", "author a book", "책 쓰기", "책 저술해줘", "책 만들어줘", "전자책 만들어줘", "EPUB 생성", provides a topic/audience/outline and asks to turn it into a book, or says "~에 대한 책을 써줘". Also triggers on follow-ups like "다시 저술", "계획 수정", "챕터 다시 써줘", "표지 바꿔", "책 업데이트", "특정 챕터 보완", "이전 책 개선", "리서치만 다시". Coordinates research, planning, chapter writing in the active genre voice (auto-detected; defaults to tech-book = Toby's style), fact/continuity checks, editing, cover design, and EPUB assembly. Author defaults to Toby-AI (overridable via user prompt — include "저자: {이름}"). Book language defaults to Korean (overridable — include "언어: en" or "언어: ja").
+description: Orchestrate a full book-writing workflow from topic to finished EPUB with cover image. Use when the user asks to "write a book", "draft a book", "author a book", "책 쓰기", "책 저술해줘", "책 만들어줘", "전자책 만들어줘", "EPUB 생성", provides a topic/audience/outline and asks to turn it into a book, or says "~에 대한 책을 써줘". Also triggers on follow-ups like "다시 저술", "계획 수정", "챕터 다시 써줘", "표지 바꿔", "책 업데이트", "특정 챕터 보완", "이전 책 개선", "리서치만 다시". Coordinates research, planning, chapter writing in the active genre voice (auto-detected; defaults to tech-book = Toby's style), fact/continuity checks, editing, cover design, and EPUB assembly. Author defaults to Toby-AI (overridable via user prompt — include "저자: {이름}"). Book language defaults to Korean (overridable — include "언어: en" or "언어: ja", or say it in the request, e.g. "write the book in Japanese").
 ---
 
 # Book Writing Orchestrator
@@ -33,7 +33,7 @@ description: Orchestrate a full book-writing workflow from topic to finished EPU
 
 1. 사용자 입력에서 주제·주요 내용·대상 독자를 뽑는다. 하나라도 불명확하면 `AskUserQuestion`으로 짧게 묻는다. `저자: {이름}`이 있으면 그 값, 없으면 `Toby-AI`. `라이선스: {값}`이 있으면 그 값, 없으면 매니페스트 `license`를 비워 빌드 스크립트 기본값(`CC BY-NC-SA 4.0`)을 쓴다.
 2. 장르를 정한다. `장르: {값}`이 있으면 그대로 쓴다. 없으면 `profiles/_registry.md`의 감지 규칙으로 추정하고, 신호가 분명하면 알리고 진행하며, 애매하면 `AskUserQuestion`으로 추정값을 첫 옵션으로 제시해 확인받는다.
-3. 책 언어를 정한다. `언어: {값}`(`Language:`·`言語:`로 써도 같다)이 있으면 그 값(`ko`·`en`·`ja`, "영어"·"English"·"日本語"처럼 이름으로 써도 코드로 옮긴다), 없으면 묻지 않고 `ko` — 프롬프트를 영어로 썼다는 것만으로 책 언어를 바꾸지 않는다. "영어로 써줘"처럼 요청에 분명히 드러나 있으면 그 언어로 정하고 알린다. `ko`가 아니면 이후 독자에게 보이는 글을 쓰는 모든 에이전트(planner·chapter-writer·editor·fact-checker·continuity-keeper·manuscript-reviewer·epub-builder·cover-designer)의 브리프에 `language`와 읽을 파일 `profiles/_languages.md`(장 헤딩·부속 헤딩·콜로폰 라벨·작업 마커·분량 단위)를 넣는다. `ko`면 지금까지와 같다. 지원하지 않는 언어를 요청하면 세 언어 중에서 고르게 묻는다.
+3. 책 언어를 정한다. 입력 형태는 둘이다 — (가) 설정 줄 `언어: {값}`(`Language:`·`言語:`로 써도 같다. 값은 `ko`·`en`·`ja`, "영어"·"English"·"日本語"처럼 이름으로 써도 코드로 옮긴다), (나) 요청 문장 안의 명시적 지정("영어로 써줘", "write the book in Japanese"). 둘 중 하나가 있으면 그 언어로 정하고 알린다. 둘이 다르면 설정 줄을 따른다. 둘 다 없으면 묻지 않고 `ko` — 프롬프트를 영어·일본어로 썼다는 것만으로는 책 언어를 바꾸지 않는다. `ko`가 아니면 이후 독자에게 보이는 글을 쓰는 모든 에이전트(planner·chapter-writer·editor·fact-checker·continuity-keeper·manuscript-reviewer·style-guardian·epub-builder·cover-designer)의 브리프에 `language`와 읽을 파일 `profiles/_languages.md`(장 헤딩·부속 헤딩·콜로폰 라벨·작업 마커·분량 단위)를 넣는다. `ko`면 지금까지와 같다. 지원하지 않는 언어를 요청하면 세 언어 중에서 고르게 묻는다.
 4. 위임 모드를 정한다. `모드: 학습`이나 "이 주제를 공부하려고" 같은 명확한 학습 신호가 있으면 `learning`, 없으면 묻지 않고 `production`. 어차피 질문할 일이 있으면 거기에 함께 묻는다 (`docs/learning-loop.md`).
 5. 이전 책의 교훈을 모은다. 책마다 자기 브랜치에서 산출되므로 교훈 레코드도 그 브랜치에 커밋돼 있다 — 작업 트리의 파일만 읽으면 다른 책의 교훈이 보이지 않는다. 아래 스크립트가 전 브랜치의 `book-lessons.md`를 모아 같은 장르의 최근 레코드를 출력한다. 그중 이번 책에 해당하는 것을 골라 리서처·planner·writer 브리프에 참고 메모로 넣는다. 레코드가 없으면 건너뛴다.
    ```bash
@@ -87,18 +87,18 @@ description: Orchestrate a full book-writing workflow from topic to finished EPU
 
 검수자가 스스로 고칠 수 없는 항목(고치면 장의 논지가 무너지는 사실 오류, 저자 의도를 알아야 하는 설정 충돌)만 로그에 `미해소`로 남기고 반환값에 올린다. 오케스트레이터는 이를 모아 두었다가 모든 묶음의 검수가 끝난 뒤, editor를 부르기 전에 한 번에 사용자에게 묻는다. narrative에서 다음 묶음의 저술을 막는 설정 충돌만 바로 묻는다.
 
-**통합.** 모든 `{NN}_final.md`가 모이면 `editor`를 호출한다(`integration_notes.md`가 있으면 함께 준다). editor는 묶음 사이에서 갈린 예제 정전과 사실 판정을 맞추고, 전환부·용어·콜백을 다듬고, 통권 변주(오프닝·클로징·말버릇이 여러 장에 같은 틀로 반복되는지)를 바로잡고, 서문·에필로그·참고문헌·콜로폰(`## 판권`)을 쓰고, `04_manuscript.md`·`book_manifest.json`·`length_report.md`를 만든다. `practical` 요리 계열이면 `profiles/practical/partials/conversion-tables.md`의 환산표를 부록에 싣고, `narrative`면 `pacing_report.md`를 참고해 평탄한 긴장 구간·돌출 씬을 손볼지 정한다. 매니페스트에는 `genre`, `language`, `delegation_mode`, 저자, (지정됐으면) 라이선스, 루트 `VERSION`의 `harness_version`을 넣는다.
+**통합.** 모든 `{NN}_final.md`가 모이면 `editor`를 호출한다(`integration_notes.md`가 있으면 함께 준다). editor는 묶음 사이에서 갈린 예제 정전과 사실 판정을 맞추고, 전환부·용어·콜백을 다듬고, 통권 변주(오프닝·클로징·말버릇이 여러 장에 같은 틀로 반복되는지)를 바로잡고, 서문·에필로그·참고문헌·콜로폰(`## 판권`)을 쓰고, `04_manuscript.md`·`book_manifest.json`·`length_report.md`를 만든다. `practical` 요리 계열이면 `profiles/practical/partials/conversion-tables.md`(`en`·`ja` 책은 `conversion-tables.{language}.md`)의 환산표를 부록에 싣고, `narrative`면 `pacing_report.md`를 참고해 평탄한 긴장 구간·돌출 씬을 손볼지 정한다. 매니페스트에는 `genre`, `language`, `delegation_mode`, 저자, (지정됐으면) 라이선스, 루트 `VERSION`의 `harness_version`을 넣는다.
 
 `learning` 모드에서는 첫 `{NN}_final.md`가 나오면 운영자에게 알리고 `style-checklist.md`와 함께 직접 읽어보길 권한다. 저술은 멈추지 않는다.
 
 ## Phase 4.5: 통권 수락 게이트
 
-`manuscript-reviewer`를 새 컨텍스트로 호출한다 — 원고를 만든 editor가 스스로 승인하지 않게 하기 위해서다. 입력은 `language`, `04_manuscript.md`, `02_plan.md`, `book_manifest.json`, `length_report.md`, `editor_notes.md`, 존재하는 로그(`factcheck_log.md`·`continuity_log.md`), (narrative) `story_bible.md`, (tech-book) `research/*.md`, 활성 `style-checklist.md`. 산출물은 `05_acceptance.md`. 기본 흐름에 별도 스타일 검수가 없으므로 voice 이탈도 이 게이트가 본다 — 여러 장에 걸친 이탈이면 해당 장들에 `style-guardian`을 한 번 보낸다.
+`manuscript-reviewer`를 새 컨텍스트로 호출한다 — 원고를 만든 editor가 스스로 승인하지 않게 하기 위해서다. 입력은 `language`, `04_manuscript.md`, `02_plan.md`, `book_manifest.json`, `length_report.md`, `editor_notes.md`, 존재하는 로그(`factcheck_log.md`·`continuity_log.md`), (narrative) `story_bible.md`, (tech-book) `research/*.md`, 활성 `style-checklist.md`. 산출물은 `05_acceptance.md`. 기본 흐름에 별도 스타일 검수가 없으므로 voice 이탈도 이 게이트가 본다 — 여러 장에 걸친 이탈이면 해당 장들에 `style-guardian`을 한 번 보낸다. 책 언어가 `ko`가 아니면 style-guardian 브리프에도 저술가와 같은 것(`language`, `profiles/_languages.md`, `profiles/_registry.md`의 "다른 언어로 쓸 때 (임시 규칙)")을 준다 — 없으면 한국어 어미 규칙으로 영어·일본어 문장을 고치려 든다.
 
 - **ACCEPT** → Phase 5.
 - **BLOCK** → 판정문의 조치를 담당자(해당 장 `chapter-writer`·`fact-checker`·`editor`·`style-guardian`)에게 한 번 보낸 뒤, 영향받은 기준만 다시 판정받는다. 그래도 BLOCK이면 빌드하지 않고 사용자에게 판단을 구한다.
 - 통합 뒤의 정본은 `04_manuscript.md`다. 조치를 받은 담당자는 원고의 해당 부분을 직접 고친다(`{NN}_final.md`는 통합 전 스냅샷으로 남는다). editor가 통합하면서 다듬은 전환부·오프닝이 원고에만 있어서, 장 파일을 고쳐 다시 합치면 그 수정이 사라지기 때문이다. 장을 통째로 다시 써야 하는 조치만 `{NN}_draft.md`부터 다시 거친 뒤(저술 → 검수) editor가 원고의 그 장을 교체하고 앞뒤 전환부를 다시 다듬는다.
-- 미해소 마커(`(사실 확인 필요)`·`[리서치 공백]`·`[미완성]`과 그 `en`·`ja` 형태)나 미해소 사실 오류가 남은 원고는 사용자가 명시적으로 승인하지 않는 한 빌드하지 않는다. 틀린 사실이 담긴 책이 조용히 나가는 것이 이 하네스에서 가장 비싼 실패다.
+- 미해소 마커(`(사실 확인 필요)`·`[리서치 공백]`·`[미완성]`·`[이미지 예정]`과 그 `en`·`ja` 형태)나 미해소 사실 오류가 남은 원고는 사용자가 명시적으로 승인하지 않는 한 빌드하지 않는다. 틀린 사실이 담긴 책이 조용히 나가는 것이 이 하네스에서 가장 비싼 실패다.
 
 ## Phase 5: EPUB
 

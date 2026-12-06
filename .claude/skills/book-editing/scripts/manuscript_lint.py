@@ -10,11 +10,13 @@ gate run, so they work for ko, en and ja books alike. The language comes from
 
 Checks (names for --only):
   markers     leftover working markers — (사실 확인 필요) · [리서치 공백] · [미완성]
-              and their en/ja forms. All three languages are always searched.
+              · [이미지 예정] and their en/ja forms, bare or with a description
+              (`[이미지 예정: 완성 사진]`). All three languages are always searched.
   chapters    chapter headings found (`# N장` / `# Chapter N` / `# 第N章`)
   sections    chapters with no `##` section (the EPUB TOC shows none for them)
   backmatter  epilogue / appendix / references headings; `##` ones are flagged
   refs        chapter-number callbacks and previews, to cross-check by reading
+              (heading text included; only a heading's own number is skipped)
   angle       `<…>` in prose that the converter reads as an HTML tag
   internal    harness role / file names on the page
 
@@ -27,7 +29,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from book_lang import (ANGLE_TAGS, BACK_MATTER, CHAPTER_REFS, H1_CHAPTER,  # noqa: E402
-                       INTERNAL_NAMES, MARKERS, resolve_language, strip_lang_args)
+                       HEADING_NUMBER, INTERNAL_NAMES, MARKERS, resolve_language,
+                       strip_lang_args)
 from length_report import outside_fences  # noqa: E402
 
 CHECKS = ("markers", "chapters", "sections", "backmatter", "refs", "angle", "internal")
@@ -39,8 +42,10 @@ def marker_pattern() -> re.Pattern:
     for forms in MARKERS.values():
         for form in forms:
             body = re.escape(form[1:-1]).replace(r"\ ", r"\s*")
-            open_, close = ((r"[(（]", r"[)）]") if form[0] == "(" else (r"[\[［]", r"[\]］]"))
-            parts.append(open_ + r"\s*" + body + r"\s*" + close)
+            if form[0] == "(":
+                parts.append(r"[(（]\s*" + body + r"\s*[)）]")
+            else:  # optional description: `[marker: ...]`
+                parts.append(r"[\[［]\s*" + body + r"\s*(?:[:：][^\]］\n]*)?[\]］]")
     return re.compile("|".join(parts), re.I)
 
 
@@ -109,7 +114,7 @@ def main() -> int:
 
     ref_pat = re.compile(CHAPTER_REFS[lang])
     hits = [f"{n}:{ln}" for n, (ln, in_fence) in numbered
-            if not in_fence and not ln.startswith("#") and ref_pat.search(ln)]
+            if not in_fence and ref_pat.search(HEADING_NUMBER.sub(r"\1", ln))]
     section("refs", "장 번호 참조 (가리키는 장에 그 내용이 있는지 읽어서 확인)", hits)
 
     angle_pat = re.compile(ANGLE_TAGS[lang])

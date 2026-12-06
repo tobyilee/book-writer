@@ -1,6 +1,6 @@
 # 책 언어 레지스트리
 
-책의 언어는 장르와 별개의 축이다. 장르 프로필(`profiles/{genre}/`)이 "어떤 목소리와 구조로 쓰는가"를 정한다면, 책 언어는 "독자가 읽는 글자가 어느 언어인가"를 정한다. 오케스트레이터가 Phase 0에서 `language`를 확정하면, 독자에게 보이는 글을 쓰는 모든 에이전트(planner·chapter-writer·editor·fact-checker·continuity-keeper·manuscript-reviewer·epub-builder·cover-designer)가 이 문서의 규약을 따른다.
+책의 언어는 장르와 별개의 축이다. 장르 프로필(`profiles/{genre}/`)이 "어떤 목소리와 구조로 쓰는가"를 정한다면, 책 언어는 "독자가 읽는 글자가 어느 언어인가"를 정한다. 오케스트레이터가 Phase 0에서 `language`를 확정하면, 독자에게 보이는 글을 쓰는 모든 에이전트(planner·chapter-writer·editor·fact-checker·continuity-keeper·manuscript-reviewer·style-guardian·epub-builder·cover-designer)가 이 문서의 규약을 따른다.
 
 | language | 언어 | 비고 |
 |----------|------|------|
@@ -8,7 +8,7 @@
 | `en` | 영어 | |
 | `ja` | 일본어 | |
 
-사용자는 프롬프트에 `언어: en`처럼 한 줄을 넣는다 (`장르:`·`저자:`와 같은 방식). 값은 `book_manifest.json`의 `language`에 기록되고, 재실행은 그 값을 그대로 쓴다. 지역 태그(`en-US` 등)를 주면 EPUB에는 그대로 실리고, 아래 규약은 앞 두 글자로 고른다.
+사용자는 프롬프트에 `언어: en`처럼 한 줄을 넣거나(`장르:`·`저자:`와 같은 방식. `Language:`·`言語:`도 같다), 요청 문장에 "영어로 써줘"·"write the book in Japanese"처럼 분명히 적는다. 둘 다 없으면 `ko`다 — 프롬프트를 쓴 언어만으로는 바뀌지 않는다. 값은 `book_manifest.json`의 `language`에 기록되고, 재실행은 그 값을 그대로 쓴다. 지역 태그(`en-US` 등)를 주면 EPUB에는 그대로 실리고, 아래 규약은 앞 두 글자로 고른다.
 
 ## 무엇이 책 언어를 따르는가
 
@@ -55,7 +55,7 @@
 
 ## 작업 마커
 
-저술 중에 남기고 출간 전에 반드시 닫는 표시다. 책 언어의 형태로 쓴다. 수락 게이트의 검사(`manuscript_lint.py`)는 책 언어와 상관없이 세 언어의 형태를 모두 찾으므로, 다른 언어의 형태가 섞여 들어가도 잡힌다.
+저술 중에 남기고 출간 전에 반드시 닫는 표시다. 책 언어의 형태로 쓴다. 수락 게이트의 검사(`manuscript_lint.py`)는 책 언어와 상관없이 세 언어의 형태를 모두 찾으므로, 다른 언어의 형태가 섞여 들어가도 잡힌다. 대괄호 마커는 콜론 뒤에 설명을 붙일 수 있다 — `[이미지 예정: 완성 사진]`, `[image pending: plated dish]`, `[画像予定: 盛り付け]`. 네 마커 모두 원고에 남아 있으면 빌드 중단 사유다.
 
 | 뜻 | `ko` | `en` | `ja` |
 |----|------|------|------|
@@ -83,6 +83,10 @@
 ## EPUB
 
 `build_epub.sh`가 매니페스트 `language`를 `dc:language`와 각 문서의 `<html lang>`으로 넣는다. `epub.css`는 `:lang(en)`·`:lang(ja)`로 그 언어의 글꼴 스택을 고른다(`ko`는 기본 스택). 일본어를 한국어 글꼴로 그리면 한자가 한국식 자형으로 나오므로 스택을 나눴다. mermaid 그림 캡션은 `그림 N.`·`Figure N.`·`図N.`을 모두 인식하고, 표지 대체 텍스트 기본값과 쪽 목록의 제목도 언어를 따른다.
+
+## 재사용 partial
+
+practical 요리 계열의 환산표·영양표 partial은 언어별 파일이다 — `profiles/practical/partials/conversion-tables.md`(`ko`), `conversion-tables.en.md`, `conversion-tables.ja.md`. 값은 세 파일이 같고 표 제목·라벨·비고만 그 언어다. editor는 책 언어의 파일을 복사한다.
 
 ## 장르 프로필과의 관계 (임시)
 
