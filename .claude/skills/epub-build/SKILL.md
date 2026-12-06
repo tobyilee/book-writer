@@ -103,6 +103,7 @@ EPUB의 `urn:uuid:*` 식별자는 **신간에 1회 발급**되고 이후 재빌�
 - [ ] 표지 alt 텍스트가 표지 xhtml에 실제로 들어갔는지 (`<img alt>` 또는 SVG `aria-label`/`<title>`)
 - [ ] 빌드 로그의 `pages:` 줄이 쪽 수(`N (700 chars/page)`)인지 — `skipped`면 쪽 번호 없는 책이 나간 것
 - [ ] 빌드 로그의 `images:` 줄에 `MISSING`이 없는지 — 있으면 이미지를 채우거나 참조를 제거 후 재빌드
+- [ ] 빌드 로그의 `cover:` 줄이 `embedded`인지 — `MISSING`이면 표지 없는 EPUB이 나간 것이다. 리더 서재에 기본 표지가 뜬다. `{slug}/cover.png`를 만들어 넣고 재빌드
 - [ ] (mermaid 사용 시) 빌드 로그의 `mermaid:` 줄이 `rendered to figures/fig-NN.svg via mmdc`인지 — 아니면 그림이 코드 fence로 남은 것
 - [ ] 재빌드 후에도 `identifier`(`urn:uuid:*`)가 직전 빌드와 동일한지
 - [ ] 책 소개 md (`{책-제목}-v{version}.md`)가 EPUB 옆에 존재하고, 차례·저자·버전이 매니페스트와 일치
@@ -114,7 +115,8 @@ EPUB의 `urn:uuid:*` 식별자는 **신간에 1회 발급**되고 이후 재빌�
 | 상황 | 조치 |
 |------|------|
 | pandoc 미설치 | `brew install pandoc` 안내, 또는 Calibre `ebook-convert` 폴백 검토 |
-| cover.png 누락 | cover-designer에 폴백 생성 요청, 메타만으로 빌드 후 경고 |
+| cover.png 누락 | 스크립트가 stderr WARNING을 내고 빌드 로그 `cover:` 줄에 `MISSING`을 남긴다(빌드는 계속). cover-designer에 폴백 생성을 요청해 표지를 넣고 재빌드. 끝내 없으면 반환값 맨 앞에 알린다 |
+| 표지를 넣어 재빌드했는데 Thorium 서재에 여전히 기본 표지 | Thorium은 책을 가져올 때 표지 그림을 한 번만 뽑아 둔다. 서재 폴더의 `book.epub`만 바꿔서는 표지가 생기지 않으므로, 서재에서 지우고 새 EPUB을 다시 가져온다(읽던 위치는 초기화됨) |
 | 원고 내 비정상 유니코드·XML 문자 | 해당 구절을 찾아 치환한 뒤 재빌드 |
 | epubcheck가 산문 속 `<한글…>`을 잘못된 태그로 보고 | 변환기가 꺾쇠를 HTML 태그로 읽은 것. 원고에서 `\<…\>`로 이스케이프하거나 코드 스팬으로 감싼 뒤 재빌드 |
 | `epubcheck` 실패 | **빌드 실패**(각주 아님). 오류 로그(`.epubcheck.log`) 보존, `EPUBCHECK_STRICT` 기본 켜짐 → 종료 코드 `5`. 오류를 고쳐 재빌드. 부득이하게 산출만 필요하면 `EPUBCHECK_STRICT=0`으로 경고 강등 |

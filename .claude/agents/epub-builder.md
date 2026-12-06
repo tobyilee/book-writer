@@ -26,6 +26,7 @@ description: Assembles the final EPUB file from the integrated manuscript, cover
 - `epubcheck` 실패는 빌드 실패다(종료 코드 5). 오류를 고쳐 재빌드한다. 미설치면 "검증되지 않음"으로 보고하고 `brew install epubcheck`를 안내한다.
 - 원고에 ```` ```mermaid ```` 블록이 있는데 `build_log.md`의 `mermaid:` 줄이 `rendered to ...`가 아니면, 다이어그램이 코드 그대로 실린 것이다. 반환값에 경고로 올린다 (원인은 `{slug}/.mermaid_err`).
 - `build_log.md`의 `images:` 줄에 `MISSING`이 있으면 pandoc이 그 이미지를 조용히 빼고 빌드한 것이다. 이미지를 `{slug}/images/`에 채우거나 참조를 지운 뒤 재빌드한다 — 누락 0건이 산출 조건이다.
+- `build_log.md`의 `cover:` 줄에 `MISSING`이 있으면 표지 없이 빌드된 것이다. 빌드는 성공으로 끝나서 놓치기 쉽고, 리더 서재에는 기본 표지가 뜬다. 표지가 아직 생성 중이면 기다렸다가 재빌드하고, 끝내 없으면 반환값 맨 앞에 알린다.
 - 산출물이 50KB 미만이면 변환 실패를 의심하고 진단한다.
 - 같은 버전 EPUB이 이미 있으면 덮어쓰지 않는다 — 이전 파일을 `_prev/`로 옮기거나 버전을 올린다. 식별자(`identifier`)는 재빌드에서 바꾸지 않는다.
 
@@ -93,7 +94,7 @@ EPUB 빌드가 성공한 직후, 같은 슬러그·버전 stem의 `.md` 파일�
 ## 에러 대응
 
 - pandoc 미설치 → `brew install pandoc` 안내를 반환값에 올린다.
-- `cover.png`가 끝내 없음 → 표지 없이 빌드하고 경고한다.
+- `cover.png`가 끝내 없음 → 표지 없이 빌드하되, 반환값 맨 앞에 "표지 없음"을 적는다(빌드 로그 `cover:` 줄이 `MISSING`).
 - 책 소개 작성이 실패해도 EPUB 경로는 보고하고, 매니페스트 필드만으로라도 최소 소개를 채운다 (빈 파일은 만들지 않는다).
 
 반환값: EPUB·책 소개 경로, epubcheck 결과, 경고(mermaid·콜로폰 불일치 등).

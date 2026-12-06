@@ -146,10 +146,17 @@ with open(sys.argv[1], "w", encoding="utf-8") as f:
     f.write("---\n")
 PYMETA
 
-# Build cover arg (optional).
+# Build cover arg (optional). A missing cover does not stop the build, but it
+# is reported as a WARNING and recorded in the build log ("cover:" line):
+# without it the EPUB ships coverless and readers (Thorium etc.) show a
+# generated placeholder in the library — easy to miss until someone opens it.
 COVER_ARG=()
 if [[ -f "$COVER" ]]; then
   COVER_ARG+=(--epub-cover-image="$COVER")
+  COVER_NOTE="embedded (${COVER})"
+else
+  COVER_NOTE="MISSING — ${COVER} not found; EPUB has no cover image"
+  echo "WARNING: cover: ${COVER} not found — EPUB will ship without a cover (readers show a generated placeholder)" >&2
 fi
 
 # Bundled stylesheet (next to this script): base typography + scoped block
@@ -446,6 +453,7 @@ fi
   echo "- **epubcheck strict:** ${EPUBCHECK_STRICT}"
   echo "- **mermaid:** ${MERMAID_NOTE}"
   echo "- **images:** ${IMAGES_NOTE}"
+  echo "- **cover:** ${COVER_NOTE}"
   echo "- **cover alt:** ${COVER_ALT_NOTE}"
   echo "- **pages:** ${PAGES_NOTE}"
   echo ""
