@@ -146,10 +146,17 @@ with open(sys.argv[1], "w", encoding="utf-8") as f:
     f.write("---\n")
 PYMETA
 
-# Build cover arg (optional).
+# Build cover arg (optional). A missing cover does not stop the build, but it
+# is reported as a WARNING and recorded in the build log ("cover:" line):
+# without it the EPUB ships coverless and readers (Thorium etc.) show a
+# generated placeholder in the library — easy to miss until someone opens it.
 COVER_ARG=()
 if [[ -f "$COVER" ]]; then
   COVER_ARG+=(--epub-cover-image="$COVER")
+  COVER_NOTE="embedded (${COVER})"
+else
+  COVER_NOTE="MISSING — ${COVER} not found; EPUB has no cover image"
+  echo "WARNING: cover: ${COVER} not found — EPUB will ship without a cover (readers show a generated placeholder)" >&2
 fi
 
 # Bundled stylesheet (next to this script): base typography + scoped block
@@ -391,7 +398,24 @@ PYALT
   fi
 fi
 
-# Re-stat size (cover-alt re-zip may have changed it).
+# Page numbers (v2.2.0, OPTIONAL, fully graceful). A reflowable EPUB has no
+# pages, so readers can only show a percentage. add_page_list.py starts a page
+# at every content document and then every ~chars_per_page visible characters
+# (manifest field, default 700 ≈ one 신국판 page), marks it with an empty
+# epub:type="pagebreak" span, and adds a hidden nav page-list — Thorium shows
+# the page number and offers "go to page". Failure leaves the EPUB as built.
+PAGES_NOTE="not applied"
+if [[ -f "$OUTPUT" ]]; then
+  CHARS_PER_PAGE=$(read_field chars_per_page)
+  if PAGES_OUT="$(python3 "${SCRIPT_DIR}/add_page_list.py" "$OUTPUT" "${CHARS_PER_PAGE}" 2>"${WS}/.pages_err")"; then
+    PAGES_NOTE="${PAGES_OUT#pages: }"
+  else
+    PAGES_NOTE="skipped — post-process failed (see ${WS}/.pages_err), build unaffected"
+    echo "warning: page-list injection failed — build unaffected" >&2
+  fi
+fi
+
+# Re-stat size (cover-alt and page-list re-zips may have changed it).
 if [[ -f "$OUTPUT" ]]; then
   SIZE=$(stat -f%z "$OUTPUT" 2>/dev/null || stat -c%s "$OUTPUT" 2>/dev/null || echo 0)
 fi
@@ -429,7 +453,9 @@ fi
   echo "- **epubcheck strict:** ${EPUBCHECK_STRICT}"
   echo "- **mermaid:** ${MERMAID_NOTE}"
   echo "- **images:** ${IMAGES_NOTE}"
+  echo "- **cover:** ${COVER_NOTE}"
   echo "- **cover alt:** ${COVER_ALT_NOTE}"
+  echo "- **pages:** ${PAGES_NOTE}"
   echo ""
   echo "## Metadata"
   echo "- title: ${TITLE}"
