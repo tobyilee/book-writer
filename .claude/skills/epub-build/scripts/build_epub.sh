@@ -199,6 +199,11 @@ if grep -q '```mermaid' "$MANUSCRIPT" 2>/dev/null; then
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
         "/Applications/Chromium.app/Contents/MacOS/Chromium" \
         "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" \
+        "/c/Program Files/Google/Chrome/Application/chrome.exe" \
+        "/c/Program Files (x86)/Google/Chrome/Application/chrome.exe" \
+        "${LOCALAPPDATA:+$(cygpath -u "$LOCALAPPDATA" 2>/dev/null || true)/Google/Chrome/Application/chrome.exe}" \
+        "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" \
+        "/c/Program Files/Microsoft/Edge/Application/msedge.exe" \
         "$(command -v chromium 2>/dev/null || true)" \
         "$(command -v chromium-browser 2>/dev/null || true)" \
         "$(command -v google-chrome 2>/dev/null || true)" \
@@ -218,9 +223,13 @@ if grep -q '```mermaid' "$MANUSCRIPT" 2>/dev/null; then
     # mermaid's default HTML labels wrap text in <foreignObject><span><p>, which
     # is invalid XHTML content and fails epubcheck (RSC-005). htmlLabels:false
     # renders labels as native <text>/<tspan>, keeping <br/> line breaks.
+    # With htmlLabels:false, mermaid wraps node text at wrappingWidth (default
+    # 200px) and splits any word longer than that mid-word — code identifiers
+    # like CancelOrderService came out as "CancelOrderServi / ce". 400px keeps
+    # typical identifiers on one line; text still wraps at spaces beyond that.
     MERMAID_CONF="${WS}/.mermaid.json"
     cat > "$MERMAID_CONF" <<'MJSON'
-{ "htmlLabels": false, "flowchart": { "htmlLabels": false } }
+{ "htmlLabels": false, "flowchart": { "htmlLabels": false, "wrappingWidth": 400 } }
 MJSON
     # Python splits the manuscript on ```mermaid fences, renders each block to
     # an SVG with mmdc, and rewrites the fence to ![caption](figures/fig-NN.svg).
@@ -232,6 +241,10 @@ MJSON
 import os, re, subprocess, sys, tempfile
 src, dst, figdir = sys.argv[1], sys.argv[2], sys.argv[3]
 mmdc = os.environ["MMDC_BIN"]
+# On Windows, npm installs mmdc as an extensionless shell script plus mmdc.cmd;
+# subprocess can only launch the .cmd, so the extensionless path would fail.
+if os.name == "nt" and os.path.exists(mmdc + ".cmd"):
+    mmdc += ".cmd"
 conf = os.environ.get("MMDC_CONF", "")
 text = open(src, encoding="utf-8").read()
 pat = re.compile(

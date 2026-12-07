@@ -2,12 +2,12 @@
 
 [한국어](README.md) · **English** · [日本語](README.ja.md)
 
-[![Version](https://img.shields.io/badge/harness-v2.3.1-blue.svg)](VERSION) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Books: CC BY-NC-SA 4.0](https://img.shields.io/badge/books-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[![Version](https://img.shields.io/badge/harness-v2.3.2-blue.svg)](VERSION) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Books: CC BY-NC-SA 4.0](https://img.shields.io/badge/books-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
 Give it a topic, the main content, and a target reader, and this **agent harness** does everything from research to the EPUB build in one run. Since v1.3.0 it supports **genre voice profiles** — technical books (Toby's voice), fiction, practical guides (cooking, travel), and essays. The genre is detected automatically and then confirmed; the default is `tech-book` (see [Genre profiles](#genre-profiles)). The author name defaults to `Toby-AI` and can be changed (see [Changing the author name](#changing-the-author-name)). Since v2.3.0 a book can be written in **Korean (default), English, or Japanese** (see [Book language](#book-language)).
 
 - **Repo:** https://github.com/tobyilee/book-writer
-- **Harness version:** `v2.3.1` (single source: [`VERSION`](VERSION) at the project root. The change history is in [CLAUDE.md](CLAUDE.md#변경-이력))
+- **Harness version:** `v2.3.2` (single source: [`VERSION`](VERSION) at the project root. The change history is in [CLAUDE.md](CLAUDE.md#변경-이력))
 - **License:** the harness code is **MIT** ([`LICENSE`](LICENSE)). Book content defaults to **CC BY-NC-SA 4.0** — override it per book with the `license` field of `book_manifest.json`
 - **Runtime:** [Claude Code](https://claude.com/claude-code) + Claude Agent SDK
 - **Author model:** every agent inherits the model of the current session (no `model` is pinned per agent)
