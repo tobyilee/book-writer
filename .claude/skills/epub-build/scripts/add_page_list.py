@@ -8,7 +8,9 @@ display and jump to:
   - walks the spine in reading order and counts visible text characters
     (whitespace excluded);
   - every content document starts a new page, the way a printed chapter does;
-  - after `chars_per_page` characters, the next block starts a new page;
+  - after `chars_per_page` characters, the next block starts a new page.
+    The default follows the book language (`dc:language` in the OPF):
+    ko 700, ja 600, en 1500 — one printed page of prose in each;
   - each page start gets an empty `<span epub:type="pagebreak"
     role="doc-pagebreak" id="page-N" title="N" aria-label="N"/>`: as the first
     child of a paragraph / heading / list item, or just before a code block,
@@ -30,6 +32,11 @@ import sys
 import zipfile
 
 DEFAULT_CHARS_PER_PAGE = 700  # ~ one 신국판 page of Korean prose (~27 lines x ~32 chars incl. spaces)
+# Visible characters (whitespace excluded) on one printed page, per book language.
+# ja: a 四六判 page (~40 chars x ~16 lines, less paragraph breaks) holds about 600.
+# en: a trade paperback page holds about 280 words, about 1,500 letters and marks.
+CHARS_PER_PAGE = {"ko": DEFAULT_CHARS_PER_PAGE, "ja": 600, "en": 1500}
+PAGE_LIST_TITLE = {"ko": "페이지", "ja": "ページ", "en": "Pages"}
 
 TOKEN = re.compile(r"(<!--.*?-->|<!\[CDATA\[.*?\]\]>|<[^>]+>)|([^<]+)", re.S)
 # Blocks whose first child may be a phrasing <span>: the marker goes just inside them.
@@ -97,7 +104,6 @@ def main():
         print(__doc__, file=sys.stderr)
         return 2
     path = sys.argv[1]
-    chars_per_page = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] else DEFAULT_CHARS_PER_PAGE
 
     with zipfile.ZipFile(path) as z:
         infos = z.infolist()
@@ -107,6 +113,14 @@ def main():
     opf_path = re.search(r'full-path="([^"]+)"', container).group(1)
     opf_dir = posixpath.dirname(opf_path)
     opf = data[opf_path].decode("utf-8")
+
+    # Book language: the primary subtag of dc:language (`en-US` -> `en`).
+    lang_m = re.search(r"<dc:language[^>]*>\s*([A-Za-z]+)", opf)
+    lang = lang_m.group(1).lower() if lang_m else "ko"
+    if len(sys.argv) > 2 and sys.argv[2]:
+        chars_per_page = int(sys.argv[2])
+    else:
+        chars_per_page = CHARS_PER_PAGE.get(lang, DEFAULT_CHARS_PER_PAGE)
 
     items = {}
     for m in re.finditer(r"<item\s[^>]*>", opf):
@@ -144,7 +158,7 @@ def main():
     )
     page_nav = (
         '<nav epub:type="page-list" role="doc-pagelist" id="page-list" hidden="hidden">'
-        f"<h1>페이지</h1><ol>{lis}</ol></nav>\n"
+        f"<h1>{PAGE_LIST_TITLE.get(lang, PAGE_LIST_TITLE['ko'])}</h1><ol>{lis}</ol></nav>\n"
     )
     data[nav_path] = nav.replace("</body>", page_nav + "</body>", 1).encode("utf-8")
 

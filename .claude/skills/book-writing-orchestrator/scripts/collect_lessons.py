@@ -12,6 +12,8 @@ records (a record = one `## ` section), and prints the most recent ones.
 --genre keeps records that mention that genre (records with no genre line are
 kept too). --limit 0 prints everything.
 """
+from __future__ import annotations  # `list[str]` annotations must not be evaluated on Python 3.8
+
 import argparse
 import os
 import re

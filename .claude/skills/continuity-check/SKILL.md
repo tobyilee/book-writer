@@ -9,6 +9,8 @@ description: Maintain a story bible and check narrative chapter drafts for conti
 
 > **narrative 장르 전용.** `genre`(오케스트레이터 → `{slug}/book_manifest.json`)가 narrative가 아니면 오케스트레이터가 이 단계를 생략한다.
 
+책 언어가 `en`·`ja`면 원고에 반영하는 수정은 그 언어로 쓴다. `story_bible.md`의 인물 이름·고유명사·말버릇은 원고에 나오는 표기 그대로(책 언어로) 적고, bible의 틀과 `continuity_log.md`·`pacing_report.md`는 한국어 형식 그대로 둔다. 분량은 책 언어의 단위로 센다(`en`은 단어 수 — `profiles/_languages.md`).
+
 ## 절차
 
 1. `story_bible.md`가 없으면 `02_plan.md`에서 인물·설정·타임라인·복선을 뽑아 시드한다 (부족하면 1장에서 캐논을 추출).
