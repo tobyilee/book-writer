@@ -2,12 +2,12 @@
 
 [한국어](README.md) · [English](README.en.md) · **日本語**
 
-[![Version](https://img.shields.io/badge/harness-v2.3.0-blue.svg)](VERSION) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Books: CC BY-NC-SA 4.0](https://img.shields.io/badge/books-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[![Version](https://img.shields.io/badge/harness-v2.3.2-blue.svg)](VERSION) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Books: CC BY-NC-SA 4.0](https://img.shields.io/badge/books-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
 テーマ、主な内容、対象読者を渡すだけで、リサーチから EPUB のビルドまでを一度に実行する**エージェントハーネス**である。v1.3.0 から**ジャンル別の文体プロファイル**に対応している — 技術書(Toby の文体)・小説・実用書(料理/旅行)・エッセイ。ジャンルは自動で判定してから確認し、既定値は `tech-book` である(下の[ジャンルプロファイル](#ジャンルプロファイル)を参照)。著者名は既定値の `Toby-AI` から好きな値に変えられる(下の[著者名の変更](#著者名の変更)を参照)。v2.3.0 から本を**韓国語(既定)・英語・日本語**で書ける(下の[本の言語](#本の言語)を参照)。
 
 - **Repo:** https://github.com/tobyilee/book-writer
-- **ハーネスのバージョン:** `v2.3.0`(単一の出所: プロジェクトルートの [`VERSION`](VERSION)。変更履歴は [CLAUDE.md](CLAUDE.md#변경-이력) を参照)
+- **ハーネスのバージョン:** `v2.3.2`(単一の出所: プロジェクトルートの [`VERSION`](VERSION)。変更履歴は [CLAUDE.md](CLAUDE.md#변경-이력) を参照)
 - **ライセンス:** ハーネスのコードは **MIT**([`LICENSE`](LICENSE))。生成される本の内容の既定値は **CC BY-NC-SA 4.0** — `book_manifest.json` の `license` フィールドで本ごとに変更できる
 - **実行環境:** [Claude Code](https://claude.com/claude-code) + Claude Agent SDK
 - **執筆モデル:** すべてのエージェントが現在のセッションのモデル設定をそのまま引き継ぐ(エージェントごとの `model` 固定はない)

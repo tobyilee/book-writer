@@ -36,6 +36,9 @@ th { background: #eee; }
 /* 셀 안의 긴 식별자·경로·영문이 표를 화면 밖으로 밀어내지 않게 — `anywhere`라야
    표 너비를 정할 때(min-content)도 끊을 자리로 친다. `break-word`로는 표가 줄지 않는다. */
 th, td { overflow-wrap: anywhere; }
+/* Thorium 이 넣는 ReadiumCSS 의 :lang(ko) { word-wrap: break-word } 는 :lang() 하나로 위 th, td·code 규칙보다
+   구체성이 높아, 한국어 책에서는 이 규칙들을 덮어 표가 화면 밖으로 밀렸다. :root 를 붙여 구체성을 올린다. */
+:root th, :root td, :root code { overflow-wrap: anywhere; }
 
 blockquote { border-left: 3px solid #ccc; margin: 1em 0; padding: 0.2em 1em; color: #444; }
 
