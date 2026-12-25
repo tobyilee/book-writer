@@ -65,6 +65,7 @@ figcaption { font-size: 0.9em; color: #555; }
 
 /* 다크 모드 대응 — 라이트-온-다크 가독 대비 */
 @media (prefers-color-scheme: dark) {
+  a, a:visited { color: #8ab4f8; }
   body { background: #1a1a1a; color: #ddd; }
   pre { background: #2b2b2b; border-color: #444; }
   code { background: rgba(255,255,255,0.08); }

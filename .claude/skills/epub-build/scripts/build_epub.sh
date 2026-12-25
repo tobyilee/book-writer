@@ -220,7 +220,7 @@ if grep -q '```mermaid' "$MANUSCRIPT" 2>/dev/null; then
     # renders labels as native <text>/<tspan>, keeping <br/> line breaks.
     MERMAID_CONF="${WS}/.mermaid.json"
     cat > "$MERMAID_CONF" <<'MJSON'
-{ "htmlLabels": false, "flowchart": { "htmlLabels": false } }
+{ "htmlLabels": false, "flowchart": { "htmlLabels": false, "nodeSpacing": 28, "rankSpacing": 38, "wrappingWidth": 240 }, "sequence": { "actorMargin": 24, "width": 116, "wrap": true, "messageMargin": 28, "noteMargin": 8 }, "themeCSS": ".edgeLabel rect, .labelBkg { opacity: 1 !important; fill: #ffffff !important; } .messageText { paint-order: stroke; stroke: #ffffff !important; stroke-width: 5px; }" }
 MJSON
     # Python splits the manuscript on ```mermaid fences, renders each block to
     # an SVG with mmdc, and rewrites the fence to ![caption](figures/fig-NN.svg).
