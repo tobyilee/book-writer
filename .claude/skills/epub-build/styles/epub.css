@@ -60,6 +60,7 @@ code, pre { font-family: 'SFMono-Regular',Consolas,'D2Coding','Noto Sans Mono CJ
 :lang(en) code, :lang(en) pre { font-family: 'SFMono-Regular',Consolas,Menlo,'Liberation Mono',monospace; }
 
 figure { text-align: center; margin: 1.2em 0; }
+img, svg { max-width: 100%; height: auto; }
 figcaption { font-size: 0.9em; color: #555; }
 
 /* 다크 모드 대응 — 라이트-온-다크 가독 대비 */
@@ -70,16 +71,21 @@ figcaption { font-size: 0.9em; color: #555; }
   pre code { background: none; }
   th { background: #333; }
   blockquote { color: #bbb; border-left-color: #555; }
-  /* skylighting 코드 하이라이트 토큰 — 다크 배경에서 읽히도록 */
-  .kw { color: #c792ea; }  /* keyword */
-  .dt { color: #82aaff; }  /* data type */
-  .co { color: #888; }     /* comment */
-  .st { color: #c3e88d; }  /* string */
-  .fu { color: #82aaff; }  /* function */
-  .op { color: #89ddff; }  /* operator */
-  .cf { color: #c792ea; }  /* control flow */
-  .va { color: #f78c6c; }  /* variable */
-  .dv { color: #f78c6c; }  /* decimal value */
+  /* skylighting 코드 하이라이트 토큰 — 다크 배경에서 읽히도록.
+     pandoc이 장마다 넣는 `code span.fu`보다 구체적인 선택자여야 이긴다 */
+  pre code span.kw { color: #c792ea; }  /* keyword */
+  pre code span.dt { color: #82aaff; }  /* data type */
+  pre code span.co { color: #9aa5b1; }  /* comment */
+  pre code span.st, pre code span.ch, pre code span.ss { color: #c3e88d; }  /* string, char, special string */
+  pre code span.fu { color: #82aaff; }  /* function */
+  pre code span.op { color: #89ddff; }  /* operator */
+  pre code span.cf { color: #c792ea; }  /* control flow */
+  pre code span.va { color: #f78c6c; }  /* variable */
+  pre code span.dv, pre code span.fl { color: #f78c6c; }  /* decimal value, float */
+  pre code span.at, pre code span.an { color: #ffcb6b; }  /* annotation, attribute */
+  pre code span.im, pre code span.bu { color: #c792ea; }  /* import, built-in */
+  pre code span.cn, pre code span.ot { color: #f78c6c; }  /* constant, other */
+  figcaption { color: #bbb; }
   /* 구조화 블록 — 라이트 배경을 다크 배경으로 교체해 본문 색(#ddd)과의 대비 확보 */
   div.meta, div.ingredients, div.tip, div.warning, div.conversion { background: #2b2b2b; }
   div.nutrition { border-color: #bbb; }
